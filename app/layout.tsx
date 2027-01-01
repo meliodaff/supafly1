@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${barlowSemiCondensed.variable} ${lacquer.variable} dark antialiased`}
     >
-      <body className="min-h-screen bg-black text-[#F2EFE9] font-sans overflow-x-hidden selection:bg-[#F2EFE9] selection:text-black">
+      <body className="min-h-screen bg-black text-[#F2EFE9] font-sans overflow-x-clip selection:bg-[#F2EFE9] selection:text-black">
         {children}
       </body>
     </html>

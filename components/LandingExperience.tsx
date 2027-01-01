@@ -19,6 +19,116 @@ const GENGO_VIDEOS = [
   "/videos/gtfa/5.mp4",
 ] as const;
 
+interface AlbumTrack {
+  num: string;
+  title: string;
+  feat?: string;
+}
+
+interface AlbumEntry {
+  index: string;
+  title: string;
+  watermark: string;
+  year: string;
+  subtitle: string;
+  cover: string;
+  tracks: AlbumTrack[];
+}
+
+const ALBUMS: AlbumEntry[] = [
+  {
+    index: "01",
+    title: "BAKASAKALI",
+    watermark: "BAKASAKALI",
+    year: "2022",
+    subtitle: "Greenhouse Records · Official Album",
+    cover: "/albumCover/bakasakali.png",
+    tracks: [
+      { num: "01", title: "Intro" },
+      { num: "02", title: "Aking Pangarap" },
+      { num: "03", title: "Wag Naman", feat: "feat. BRX" },
+      { num: "04", title: "Bakasakali" },
+      { num: "05", title: "Masokista", feat: "feat. Awie" },
+      { num: "06", title: "Balanse" },
+      { num: "07", title: "Sa totoo lang" },
+      { num: "08", title: "Skit" },
+      {
+        num: "09",
+        title: "Itinakda",
+        feat: "feat. Gat Putch, Awie, Lexus, HELLMERRY, Yuridope, Cent Got Beats & Mike Kosa",
+      },
+      { num: "10", title: "Bugso", feat: "feat. Isaac G" },
+      { num: "11", title: "Hangganan", feat: "feat. Hael" },
+      { num: "12", title: "Outro" },
+    ],
+  },
+  {
+    index: "02",
+    title: "8",
+    watermark: "EIGHT",
+    year: "2023",
+    subtitle: "Because & Supafly · Official Album",
+    cover: "/albumCover/8.png",
+    tracks: [
+      { num: "01", title: "Eight", feat: "feat. Because" },
+      { num: "02", title: "Wassup!", feat: "feat. Because" },
+      { num: "03", title: "D2", feat: "feat. Because" },
+      { num: "04", title: "Cravings", feat: "feat. Because" },
+      { num: "05", title: "Low Tide", feat: "feat. Because" },
+      { num: "06", title: "Playah eya", feat: "feat. Because & Tommie King" },
+      { num: "07", title: "Snow", feat: "feat. Because" },
+      { num: "08", title: "SupaCause", feat: "feat. Because" },
+    ],
+  },
+  {
+    index: "03",
+    title: "GRA GRA G10CSHEEP",
+    watermark: "G10CSHEEP",
+    year: "2025",
+    subtitle: "Greenhouse Records · Official Album",
+    cover: "/albumCover/G10C.png",
+    tracks: [
+      { num: "01", title: "PICKY", feat: "feat. Awie" },
+      { num: "02", title: "LOOT", feat: "feat. Hellmerry & BRX" },
+      {
+        num: "03",
+        title: "DGHR",
+        feat: "feat. Gat Putch, Sica, Godd Patron & OG Cry",
+      },
+      {
+        num: "04",
+        title: "3 ULO",
+        feat: "feat. Sica, Uncle Dags, Buddahbeads & EJAC Mula ETIVAC",
+      },
+      { num: "05", title: "STANDARD", feat: "feat. Sica, Niño Armani & Because" },
+      { num: "06", title: "WEMBA", feat: "feat. Niño Armani, UPAY & Sica" },
+      {
+        num: "07",
+        title: "GETLAK",
+        feat: "feat. Gat Putch, Wing Goods, FRNC$ & Sica",
+      },
+      { num: "08", title: "BATISTA BOMB" },
+      { num: "09", title: "AUTOFLY", feat: "feat. Gat Putch, Sica & Hellmerry" },
+      {
+        num: "10",
+        title: "BALAGBAGAN",
+        feat: "feat. Tommie King, Hael, Slick V & Niño Armani",
+      },
+      { num: "11", title: "SIZZURP", feat: "feat. Sica, Gaspari & Lexus" },
+      {
+        num: "12",
+        title: "GENGOLAND",
+        feat: "feat. Gaspari, Cozy Wrld, R.L Hustle & UPAY",
+      },
+      {
+        num: "13",
+        title: "PUFF ME UP",
+        feat: "feat. Gat Putch, Gaspari, OG Cry, Ghoti Scale & Sica",
+      },
+    ],
+  },
+];
+
 const REEL_FRAMES = [
   {
     src: "/supafly/image.png",
@@ -83,6 +193,7 @@ export default function LandingExperience() {
   const heroRef = useRef<HTMLElement>(null);
   const maskSectionRef = useRef<HTMLElement>(null);
   const albumSectionRef = useRef<HTMLElement>(null);
+  const albumTrackRef = useRef<HTMLDivElement>(null);
   const reelSectionRef = useRef<HTMLElement>(null);
   const reelTrackRef = useRef<HTMLDivElement>(null);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -262,58 +373,302 @@ export default function LandingExperience() {
       }
 
       /* ================================================================
-         03. LAYERED ALBUM POSTER — "BAKASAKALI" Behind Raw Cover Art
-         (Inspo: image copy.png — "AFTER THE QUIET" giant type + centered object)
+         03. ZERO-CUT PINNED ALBUM SHOWCASE
+         ONE single set of the 3 real album covers animates seamlessly:
+         1) Bakasakali rises into center poster stance
+         2) Horizontal scroll: Bakasakali -> 8 -> GRA GRA G10CSHEEP
+         3) Zero cut: G10CSHEEP glides straight to the right column while
+            8 and Bakasakali catch up smoothly from the left to stand side by side
+         4) Hairlines draw and every song cascades directly below each cover
       ================================================================ */
-      if (albumSectionRef.current) {
+      if (albumSectionRef.current && albumTrackRef.current) {
+        const section = albumSectionRef.current;
+        const albumTrack = albumTrackRef.current;
+        const covers = [0, 1, 2].map((i) =>
+          section.querySelector<HTMLElement>(`.live-album-cover-${i}`)
+        );
+
+        const getRestCenter = (el: HTMLElement | null) => {
+          if (!el) return { x: 0, y: 0, w: 220 };
+          let x = el.offsetWidth / 2;
+          let y = el.offsetHeight / 2;
+          let node: HTMLElement | null = el;
+          while (node && node !== section) {
+            x += node.offsetLeft;
+            y += node.offsetTop;
+            node = node.offsetParent as HTMLElement | null;
+          }
+          return { x, y, w: el.offsetWidth || 220 };
+        };
+
+        const centerX = (idx: number) =>
+          section.clientWidth / 2 - getRestCenter(covers[idx]).x;
+        const centerY = (idx: number) =>
+          section.clientHeight * 0.46 - getRestCenter(covers[idx]).y;
+        const heroScale = (idx: number) =>
+          Math.min(section.clientWidth * 0.56, 370) / getRestCenter(covers[idx]).w;
+
         const albumTl = gsap.timeline({
           scrollTrigger: {
-            trigger: albumSectionRef.current,
+            trigger: section,
             start: "top top",
-            end: "+=175%",
+            end: "+=620%",
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
           },
         });
 
+        // Stage 1 (0.0 -> 1.0): Bakasakali locks into its iconic center poster stance
         albumTl
           .fromTo(
-            ".album-bg-title",
+            ".album-slide-0-title",
             { scale: 0.72, letterSpacing: "-0.08em", opacity: 0.25, yPercent: 18 },
             {
-              scale: 1.28,
+              scale: 1.18,
               letterSpacing: "0.02em",
               opacity: 1,
-              yPercent: -6,
-              duration: 1.4,
+              yPercent: -4,
+              duration: 1.0,
               ease: "none",
             },
             0
           )
           .fromTo(
-            ".album-cover-wrap",
-            { yPercent: 65, scale: 0.72, rotate: -4 },
-            { yPercent: 0, scale: 1.06, rotate: 0, duration: 1.1, ease: "power2.out" },
+            covers[0],
+            {
+              x: () => centerX(0),
+              y: () => centerY(0) + section.clientHeight * 0.36,
+              scale: () => heroScale(0) * 0.76,
+              rotate: -4,
+            },
+            {
+              x: () => centerX(0),
+              y: () => centerY(0),
+              scale: () => heroScale(0),
+              rotate: 0,
+              duration: 0.95,
+              ease: "power2.out",
+            },
             0.05
           )
           .fromTo(
-            ".album-aura",
+            ".album-slide-0-aura",
             { scale: 0.6, opacity: 0 },
-            { scale: 1.35, opacity: 0.85, duration: 1.2, ease: "none" },
+            { scale: 1.3, opacity: 0.85, duration: 0.9, ease: "none" },
             0.1
           )
           .fromTo(
-            ".album-meta",
-            { y: 26, opacity: 0 },
-            { y: 0, opacity: 1, stagger: 0.12, duration: 0.55 },
-            0.65
+            ".album-slide-0-meta",
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, stagger: 0.1, duration: 0.45 },
+            0.5
+          )
+          // Stage 2A (1.2 -> 2.45): Horizontal scroll Bakasakali -> 8
+          .to(
+            albumTrack,
+            {
+              x: () => -section.clientWidth,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            1.2
           )
           .to(
-            ".album-cover-wrap",
-            { scale: 1.16, yPercent: -6, duration: 0.6, ease: "none" },
-            1.25
+            covers[0],
+            {
+              x: () => centerX(0) - section.clientWidth,
+              y: () => centerY(0),
+              scale: () => heroScale(0) * 0.9,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            1.2
+          )
+          .fromTo(
+            covers[1],
+            {
+              x: () => centerX(1) + section.clientWidth,
+              y: () => centerY(1),
+              scale: () => heroScale(1) * 0.84,
+              rotate: 4,
+            },
+            {
+              x: () => centerX(1),
+              y: () => centerY(1),
+              scale: () => heroScale(1),
+              rotate: 0,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            1.2
+          )
+          .fromTo(
+            covers[2],
+            {
+              x: () => centerX(2) + section.clientWidth * 2,
+              y: () => centerY(2),
+              scale: () => heroScale(2) * 0.84,
+              rotate: -4,
+            },
+            {
+              x: () => centerX(2) + section.clientWidth,
+              y: () => centerY(2),
+              scale: () => heroScale(2) * 0.84,
+              rotate: -4,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            1.2
+          )
+          .fromTo(
+            ".album-slide-1-title",
+            { scale: 0.82, letterSpacing: "-0.04em", opacity: 0.35 },
+            { scale: 1.16, letterSpacing: "0.14em", opacity: 1, duration: 1.1, ease: "none" },
+            1.35
+          )
+          // Stage 2B (2.7 -> 3.95): Horizontal scroll 8 -> GRA GRA G10CSHEEP
+          .to(
+            albumTrack,
+            {
+              x: () => -section.clientWidth * 2,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            2.7
+          )
+          .to(
+            covers[0],
+            {
+              x: () => centerX(0) - section.clientWidth * 1.45,
+              y: () => centerY(0),
+              scale: () => heroScale(0) * 0.9,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            2.7
+          )
+          .to(
+            covers[1],
+            {
+              x: () => centerX(1) - section.clientWidth,
+              y: () => centerY(1),
+              scale: () => heroScale(1) * 0.9,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            2.7
+          )
+          .to(
+            covers[2],
+            {
+              x: () => centerX(2),
+              y: () => centerY(2),
+              scale: () => heroScale(2),
+              rotate: 0,
+              duration: 1.25,
+              ease: "power1.inOut",
+            },
+            2.7
+          )
+          .fromTo(
+            ".album-slide-2-title",
+            { scale: 0.82, letterSpacing: "-0.06em", opacity: 0.35 },
+            { scale: 1.15, letterSpacing: "0.02em", opacity: 1, duration: 1.1, ease: "none" },
+            2.85
+          )
+          // Stage 3 (4.2 -> 5.45): ZERO CUT!
+          // Backdrop fades smoothly while the exact G10CSHEEP cover glides to the right column
+          // and the exact 8 & Bakasakali covers catch up smoothly from the left!
+          .to(
+            ".album-backdrop-stage",
+            {
+              opacity: 0,
+              duration: 0.65,
+              ease: "power2.out",
+            },
+            4.2
+          )
+          .to(
+            covers[2],
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotate: 0,
+              duration: 1.15,
+              ease: "power3.inOut",
+            },
+            4.2
+          )
+          .to(
+            covers[1],
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotate: 0,
+              duration: 1.2,
+              ease: "power3.out",
+            },
+            4.32
+          )
+          .to(
+            covers[0],
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotate: 0,
+              duration: 1.25,
+              ease: "power3.out",
+            },
+            4.44
+          )
+          // Stage 4 (5.45 -> 6.85): Hairlines draw, album titles rise, and songs cascade below each cover
+          .fromTo(
+            ".trio-divider",
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              transformOrigin: "left center",
+              stagger: 0.08,
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            5.45
+          )
+          .fromTo(
+            ".trio-heading",
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              stagger: 0.08,
+              duration: 0.45,
+              ease: "power3.out",
+            },
+            5.5
           );
+
+        // Stagger every song down each column directly below its album cover
+        [0, 1, 2].forEach((colIdx) => {
+          albumTl.fromTo(
+            `.trio-col-${colIdx}-track`,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              stagger: 0.05,
+              duration: 0.35,
+              ease: "power2.out",
+            },
+            5.68 + colIdx * 0.08
+          );
+        });
+
+        // Smooth hold plateau so all 3 side-by-side albums & songs stay readable
+        albumTl.to({}, { duration: 0.75 }, 6.85);
       }
 
       /* ================================================================
@@ -561,71 +916,142 @@ export default function LandingExperience() {
         </section>
 
         {/* ================================================================
-            SECTION 03 — LAYERED ALBUM POSTER (inspo/image copy.png "AFTER THE QUIET")
-            Pitch black · Colossal "BAKASAKALI" behind raw frameless album cover
+            SECTION 03 — ZERO-CUT HORIZONTAL ALBUMS -> CATCH-UP SIDE-BY-SIDE + TRACKS
+            The exact same 3 album covers move continuously with zero cuts:
+            Bakasakali -> 8 -> G10CSHEEP -> G10CSHEEP slides right while 8 & Bakasakali
+            catch up smoothly from the left, then songs reveal directly below each cover
         ================================================================ */}
         <section
           id="bakasakali"
           ref={albumSectionRef}
-          className="relative flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-black px-6"
+          className="relative h-[100svh] w-full overflow-hidden bg-black"
         >
-          {/* Ambient monochrome radial mist */}
-          <div
-            aria-hidden="true"
-            className="album-aura pointer-events-none absolute h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(242,239,233,0.18) 0%, rgba(242,239,233,0.05) 55%, rgba(0,0,0,0) 75%)",
-            }}
-          />
+          {/* Layer 1 (z-10): Full-Screen Poster Backdrops (giant titles, auras & credits only) */}
+          <div className="album-backdrop-stage pointer-events-none absolute inset-0 z-10 motion-reduce:hidden">
+            <div ref={albumTrackRef} className="flex h-full w-[300vw]">
+              {ALBUMS.map((album, idx) => (
+                <div
+                  key={album.title}
+                  className="relative flex h-full w-[100vw] shrink-0 flex-col items-center justify-center overflow-hidden px-6"
+                >
+                  {/* Ambient monochrome radial mist */}
+                  <div
+                    aria-hidden="true"
+                    className={`album-slide-${idx}-aura pointer-events-none absolute h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] rounded-full blur-3xl`}
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(242,239,233,0.18) 0%, rgba(242,239,233,0.05) 55%, rgba(0,0,0,0) 75%)",
+                    }}
+                  />
 
-          {/* Top tiny credit (exact inspo/image copy.png rhythm) */}
-          <p className="album-meta relative z-20 mb-3 text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/75 sm:text-sm">
-            Greenhouse Records Presents
-          </p>
+                  {/* Top credit */}
+                  <p
+                    className={`album-slide-${idx}-meta relative z-10 mb-3 text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/75 sm:text-sm`}
+                  >
+                    {idx === 1
+                      ? "Because & Supafly Present"
+                      : "Greenhouse Records Presents"}
+                  </p>
 
-          {/* Colossal condensed title layered BEHIND the album cover */}
-          <div className="relative flex w-full items-center justify-center">
-            <h2 className="album-bg-title pointer-events-none select-none whitespace-nowrap text-center text-[clamp(4.4rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] text-[#F2EFE9]">
-              BAKASAKALI
-            </h2>
+                  {/* Colossal condensed title layered BEHIND the live album cover */}
+                  <h2
+                    className={`album-slide-${idx}-title pointer-events-none select-none whitespace-nowrap text-center text-[clamp(4.4rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] text-[#F2EFE9]`}
+                  >
+                    {album.watermark}
+                  </h2>
 
-            {/* Raw frameless Album Cover overlapping the lower half of the giant letters */}
-            <div className="absolute top-1/2 left-1/2 z-20 w-[62vw] max-w-[380px] -translate-x-1/2 -translate-y-[32%] sm:w-[40vw]">
-              <div className="album-cover-wrap relative aspect-square w-full overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.95)]">
-                <Image
-                  src="/albumCover/bakasakali.png"
-                  alt="Bakasakali album cover"
-                  fill
-                  sizes="(max-width: 768px) 70vw, 400px"
-                  className="object-cover grayscale contrast-[1.1]"
-                />
-              </div>
+                  {/* Minimal bottom credit + links */}
+                  <div
+                    className={`album-slide-${idx}-meta pointer-events-auto relative z-10 mt-44 flex flex-col items-center gap-4 text-center sm:mt-52`}
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/80 sm:text-sm">
+                      {album.year} · Official Album · {album.index} / 03
+                    </p>
+                    <div className="flex items-center gap-8 text-xs font-bold uppercase tracking-[0.26em] text-[#F2EFE9]">
+                      <a
+                        href="https://open.spotify.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
+                      >
+                        Spotify ↗
+                      </a>
+                      <a
+                        href="https://www.youtube.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
+                      >
+                        YouTube ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Minimal bottom credit + simple text links */}
-          <div className="album-meta relative z-20 mt-44 flex flex-col items-center gap-4 text-center sm:mt-52">
-            <p className="text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/80 sm:text-sm">
-              2022 · Official Album
-            </p>
-            <div className="flex items-center gap-8 text-xs font-bold uppercase tracking-[0.26em] text-[#F2EFE9]">
-              <a
-                href="https://open.spotify.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
-              >
-                Spotify ↗
-              </a>
-              <a
-                href="https://www.youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
-              >
-                YouTube ↗
-              </a>
+          {/* Layer 2 (z-20): The ONE Real 3-Album Grid (covers move smoothly here with ZERO cuts) */}
+          <div className="pointer-events-none relative z-20 flex h-full w-full items-center px-4 py-6 sm:px-8 lg:px-14">
+            <div className="mx-auto grid w-full max-w-[1400px] grid-cols-3 gap-4 sm:gap-7 lg:gap-12">
+              {ALBUMS.map((album, colIdx) => (
+                <article key={album.title} className="flex min-w-0 flex-col">
+                  {/* Single live album cover — glides from full-screen poster stance straight into this slot */}
+                  <div
+                    className={`live-album-cover-${colIdx} pointer-events-auto relative aspect-square w-full max-w-[230px] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.95)] will-change-transform`}
+                  >
+                    <Image
+                      src={album.cover}
+                      alt={`${album.title} album cover`}
+                      fill
+                      sizes="(max-width: 768px) 60vw, 380px"
+                      className="object-cover grayscale contrast-[1.1]"
+                    />
+                  </div>
+
+                  {/* Album Title & Year (appears once all 3 covers stand side by side) */}
+                  <div className="trio-heading mt-3 flex items-baseline justify-between gap-2 opacity-0 motion-reduce:opacity-100">
+                    <h3 className="truncate text-sm font-black uppercase leading-none tracking-[-0.02em] text-white sm:text-xl lg:text-2xl">
+                      {album.title}
+                    </h3>
+                    <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[#F2EFE9]/55 sm:text-xs">
+                      {album.year}
+                    </span>
+                  </div>
+
+                  {/* Sweeping hairline divider */}
+                  <div className="trio-divider mt-2 mb-2 h-px w-full origin-left scale-x-0 bg-white/25 motion-reduce:scale-x-100" />
+
+                  {/* Animated Song List Below Each Album Cover */}
+                  <ol className="pointer-events-auto divide-y divide-white/10">
+                    {album.tracks.map((track) => (
+                      <li
+                        key={`${album.index}-${track.num}`}
+                        title={
+                          track.feat
+                            ? `${track.title} (${track.feat})`
+                            : track.title
+                        }
+                        className={`trio-col-${colIdx}-track group flex items-baseline gap-2 py-[3px] opacity-0 motion-reduce:opacity-100 sm:gap-3 sm:py-[4px] lg:py-[5px]`}
+                      >
+                        <span className="w-4 shrink-0 font-mono text-[9px] tracking-[0.12em] text-[#F2EFE9]/40 transition-colors group-hover:text-white sm:text-[10px]">
+                          {track.num}
+                        </span>
+                        <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.01em] text-[#F2EFE9] transition-colors group-hover:text-white sm:text-xs lg:text-[13px]">
+                            {track.title}
+                          </span>
+                          {track.feat && (
+                            <span className="hidden truncate text-[10px] tracking-[0.04em] text-[#F2EFE9]/45 md:inline">
+                              {track.feat}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </article>
+              ))}
             </div>
           </div>
         </section>
