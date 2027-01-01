@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #000000;
+  --surface: #111111;
+  --bone: #f2efe9;
+  --muted: #8a8a8a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--bone);
+  --font-sans: "Prachason Neue SemiCondensed", var(--font-prachason-fallback),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-gengo: var(--font-anton), "Impact", sans-serif;
+  --font-accent: var(--font-lacquer), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--bone);
+  font-family: "Prachason Neue SemiCondensed", var(--font-prachason-fallback),
+    ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Minimal monochrome scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #404040;
+}
+
+.font-gengo {
+  font-family: var(--font-anton), "Impact", sans-serif;
+}
+
+.font-lacquer {
+  font-family: var(--font-lacquer), cursive;
+}
+
+/* Gritty film grain inspired by inspo posters */
+.poster-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.055;
 }
