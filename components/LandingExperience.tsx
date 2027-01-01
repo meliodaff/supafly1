@@ -581,6 +581,8 @@ export default function LandingExperience() {
     // Prevent iOS Safari / mobile browser address-bar show/hide from jarring pinned timelines
     ScrollTrigger.config({ ignoreMobileResize: true });
 
+    let cleanupHitsLock: (() => void) | null = null;
+
     const ctx = gsap.context(() => {
       // Global scroll progress hairline
       gsap.to(".scroll-progress-bar", {
@@ -1250,16 +1252,10 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: hitsEl,
             start: "top top",
-            end: "+=780%",
+            end: "+=440%",
             pin: true,
-            scrub: 1.8,
+            scrub: 0.12,
             invalidateOnRefresh: true,
-            snap: {
-              snapTo: "labelsDirectional",
-              duration: { min: 1.25, max: 2.35 },
-              delay: 0.28,
-              ease: "sine.inOut",
-            },
             onRefresh: syncHitsText,
             onEnter: () => {
               hitsActiveRef.current = true;
@@ -1287,12 +1283,12 @@ export default function LandingExperience() {
             onUpdate: (self) => {
               const p = self.progress;
               const nextIdx =
-                p < 0.42 ? 0 : p < 0.62 ? 1 : p < 0.81 ? 2 : 3;
+                p < 0.37 ? 0 : p < 0.59 ? 1 : p < 0.8 ? 2 : 3;
               if (activeHitRef.current !== nextIdx) {
                 activeHitRef.current = nextIdx;
                 setActiveHit(nextIdx);
               }
-              const inAtgAudio = p < 0.42;
+              const inAtgAudio = p < 0.37;
               if (atgAudioReadyRef.current !== inAtgAudio) {
                 atgAudioReadyRef.current = inAtgAudio;
               }
@@ -1305,7 +1301,7 @@ export default function LandingExperience() {
         hitsTl.addLabel("hits-intro", 0);
 
         // Transition 0 -> 1: Text shuffles into "67M+ views" / "ANSWER THE G" AT THE SAME TIME
-        // as it slowly glides from center to the left side & shrinks to spotlight the MV
+        // as it glides from center to the left side & shrinks to spotlight the MV
         hitsTl
           .fromTo(
             ".hit-slide-0",
@@ -1313,47 +1309,47 @@ export default function LandingExperience() {
             {
               clipPath: "inset(0% 0% 0% 0%)",
               opacity: 1,
-              duration: 1.3,
-              ease: "power2.inOut",
+              duration: 0.9,
+              ease: "sine.inOut",
             },
-            0.15
+            0
           )
           .to(
             hitsState,
             {
               kickerSeg: 1,
-              duration: 2.4,
-              ease: "sine.inOut",
+              duration: 1.5,
+              ease: "none",
             },
-            0.25
+            0.05
           )
           .to(
             hitsState,
             {
               headingSeg: 1,
-              duration: 2.55,
-              ease: "sine.inOut",
+              duration: 1.55,
+              ease: "none",
             },
-            0.25
+            0.05
           )
           .to(
             hitsState,
             {
               dock: 1,
-              duration: 2.6,
+              duration: 1.6,
               ease: "sine.inOut",
             },
-            0.25
+            0.05
           )
           .to(
             ".hits-stage-box",
             {
               y: () =>
                 hitsEl.clientHeight * (hitsEl.clientWidth < 640 ? 0.22 : 0.27),
-              duration: 2.6,
+              duration: 1.6,
               ease: "sine.inOut",
             },
-            0.25
+            0.05
           )
           .to(
             kickerSlot,
@@ -1361,43 +1357,43 @@ export default function LandingExperience() {
               scale: () => (hitsEl.clientWidth < 640 ? 0.8 : 0.7),
               y: () => (hitsEl.clientWidth < 640 ? 6 : 12),
               transformOrigin: "left bottom",
-              duration: 2.6,
+              duration: 1.6,
               ease: "sine.inOut",
             },
-            0.25
+            0.05
           )
           .to(
             headingSlot,
             {
               scale: () => (hitsEl.clientWidth < 640 ? 0.55 : 0.3),
               transformOrigin: "left top",
-              duration: 2.6,
+              duration: 1.6,
               ease: "sine.inOut",
             },
-            0.25
+            0.05
           )
           .fromTo(
             ".hits-video-scrim",
             { opacity: 1 },
             {
               opacity: 0.12,
-              duration: 2.4,
+              duration: 1.45,
               ease: "power2.out",
             },
-            0.35
+            0.08
           )
           .fromTo(
             ".hits-bottom-bar",
             { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
-            1.85
+            { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" },
+            1.05
           )
           // Lock point for Hit 01 ("ANSWER THE G") — full MV + left-docked title settled
-          .addLabel("hit-0", 3.05);
+          .addLabel("hit-0", 1.7);
 
-        // Seamless, slightly slower vertical curtain wipes & flush-left text shuffles: Hit 01 -> 02 -> 03 -> 04
+        // Crisp vertical curtain wipes & flush-left text shuffles: Hit 01 -> 02 -> 03 -> 04
         [1, 2, 3].forEach((songIdx) => {
-          const t = 3.35 + (songIdx - 1) * 1.8;
+          const t = 1.75 + (songIdx - 1) * 1.05;
           const nextSeg = songIdx + 1;
 
           hitsTl
@@ -1406,8 +1402,8 @@ export default function LandingExperience() {
               { clipPath: "inset(100% 0% 0% 0%)" },
               {
                 clipPath: "inset(0% 0% 0% 0%)",
-                duration: 1.15,
-                ease: "power2.inOut",
+                duration: 0.9,
+                ease: "sine.inOut",
               },
               t
             )
@@ -1415,26 +1411,425 @@ export default function LandingExperience() {
               hitsState,
               {
                 kickerSeg: nextSeg,
-                duration: 1.0,
-                ease: "sine.inOut",
+                duration: 0.8,
+                ease: "none",
               },
-              t + 0.16
+              t + 0.08
             )
             .to(
               hitsState,
               {
                 headingSeg: nextSeg,
-                duration: 1.15,
-                ease: "sine.inOut",
+                duration: 0.9,
+                ease: "none",
               },
-              t + 0.2
+              t + 0.08
             )
             // Lock point for each hit song once its curtain & text shuffle finish
-            .addLabel(`hit-${songIdx}`, t + 1.45);
+            .addLabel(`hit-${songIdx}`, t + 1.0);
         });
 
-        // Final hold on Hit 04 ("U LOST") so the MV breathes cleanly before Group Photos
-        hitsTl.to({}, { duration: 0.85 }, 8.4).addLabel("hits-end", 9.25);
+        // Immediate step-locked scroll controller for Hit Songs:
+        // Captures arrival immediately once the section enters the viewport and steps
+        // cleanly between hits with zero snap delay & snappier transitions.
+        const hitsSt = hitsTl.scrollTrigger;
+        if (hitsSt) {
+          const HIT_STEP_LABELS = [
+            "hits-intro",
+            "hit-0",
+            "hit-1",
+            "hit-2",
+            "hit-3",
+          ] as const;
+
+          let isTransitioning = false;
+          let hitsScrollTween: gsap.core.Tween | null = null;
+          let currentStep = 0;
+          let cooldownUntil = 0;
+          let lastWheelTime = 0;
+          let prevWheelAbsDelta = 0;
+          let wheelAccum = 0;
+          let wheelAccumTimer: number | null = null;
+          let settleTimer: number | null = null;
+          let touchStartY = 0;
+          let touchHandled = false;
+          let touchIgnore = false;
+
+          const getStepScrollY = (stepIdx: number): number => {
+            const clamped = Math.max(
+              0,
+              Math.min(HIT_STEP_LABELS.length - 1, stepIdx)
+            );
+            const minScroll = Math.ceil(hitsSt.start) + 2;
+            const maxScroll = Math.floor(hitsSt.end) - 2;
+            if (clamped === 0) return minScroll;
+            if (clamped === HIT_STEP_LABELS.length - 1) return maxScroll;
+            const raw = hitsSt.labelToScroll(HIT_STEP_LABELS[clamped]);
+            return Math.max(minScroll, Math.min(maxScroll, Math.round(raw)));
+          };
+
+          const getNearestStep = (scrollY: number): number => {
+            let nearest = 0;
+            let minDist = Infinity;
+            for (let i = 0; i < HIT_STEP_LABELS.length; i++) {
+              const dist = Math.abs(scrollY - getStepScrollY(i));
+              if (dist < minDist) {
+                minDist = dist;
+                nearest = i;
+              }
+            }
+            return nearest;
+          };
+
+          const cancelHitsScrollTween = () => {
+            if (hitsScrollTween) {
+              hitsScrollTween.kill();
+              hitsScrollTween = null;
+            }
+            isTransitioning = false;
+          };
+
+          const lockToStep = (
+            targetStep: number,
+            duration: number,
+            ease = "power2.inOut",
+            postCooldownMs = 150
+          ) => {
+            const clamped = Math.max(
+              0,
+              Math.min(HIT_STEP_LABELS.length - 1, targetStep)
+            );
+            const targetY = getStepScrollY(clamped);
+
+            if (settleTimer !== null) {
+              window.clearTimeout(settleTimer);
+              settleTimer = null;
+            }
+            cancelHitsScrollTween();
+
+            isTransitioning = true;
+            currentStep = clamped;
+            wheelAccum = 0;
+
+            const scrollProxy = { y: window.scrollY };
+            if (Math.abs(targetY - scrollProxy.y) <= 2) {
+              window.scrollTo({
+                top: targetY,
+                behavior: "instant" as ScrollBehavior,
+              });
+              ScrollTrigger.update();
+              isTransitioning = false;
+              cooldownUntil = performance.now() + postCooldownMs;
+              return;
+            }
+
+            hitsScrollTween = gsap.to(scrollProxy, {
+              y: targetY,
+              duration,
+              ease,
+              overwrite: "auto",
+              onUpdate: () => {
+                window.scrollTo({
+                  top: scrollProxy.y,
+                  behavior: "instant" as ScrollBehavior,
+                });
+              },
+              onComplete: () => {
+                window.scrollTo({
+                  top: targetY,
+                  behavior: "instant" as ScrollBehavior,
+                });
+                ScrollTrigger.update();
+                hitsScrollTween = null;
+                isTransitioning = false;
+                cooldownUntil = performance.now() + postCooldownMs;
+              },
+            });
+          };
+
+          const stepDirection = (direction: 1 | -1) => {
+            const nextStep = currentStep + direction;
+            const isIntroTransition =
+              (currentStep === 0 && nextStep === 1) ||
+              (currentStep === 1 && nextStep === 0);
+            lockToStep(
+              nextStep,
+              isIntroTransition ? 0.82 : 0.6,
+              "power2.inOut",
+              145
+            );
+          };
+
+          const getNormalizedDeltaY = (e: WheelEvent): number => {
+            if (e.deltaMode === 1) return e.deltaY * 32;
+            if (e.deltaMode === 2) return e.deltaY * window.innerHeight;
+            return e.deltaY;
+          };
+
+          const onWheel = (e: WheelEvent) => {
+            if (e.ctrlKey) return;
+            const dy = getNormalizedDeltaY(e);
+            if (Math.abs(dy) < 0.5) return;
+
+            const direction: 1 | -1 = dy > 0 ? 1 : -1;
+            const now = performance.now();
+            const timeSinceLast = now - lastWheelTime;
+            const absDelta = Math.abs(dy);
+            const isInertiaTail =
+              timeSinceLast < 85 &&
+              absDelta <= prevWheelAbsDelta + 4 &&
+              absDelta < 45;
+            lastWheelTime = now;
+            prevWheelAbsDelta = absDelta;
+
+            if (isTransitioning) {
+              e.preventDefault();
+              return;
+            }
+
+            const scrollY = window.scrollY;
+            const vh = window.innerHeight || 800;
+            const start = hitsSt.start;
+            const end = hitsSt.end;
+
+            // Immediate lock when entering Hit Songs from Albums (scrolling down)
+            if (
+              direction === 1 &&
+              scrollY > start - vh * 0.92 &&
+              scrollY < start &&
+              (scrollY >= start - vh * 0.52 || scrollY + dy >= start - vh * 0.42)
+            ) {
+              e.preventDefault();
+              lockToStep(0, 0.32, "power2.out", 130);
+              return;
+            }
+
+            // Immediate lock when re-entering Hit Songs from Collective (scrolling up)
+            if (
+              direction === -1 &&
+              scrollY < end + vh * 0.92 &&
+              scrollY > end &&
+              (scrollY <= end + vh * 0.52 || scrollY + dy <= end + vh * 0.42)
+            ) {
+              e.preventDefault();
+              lockToStep(HIT_STEP_LABELS.length - 1, 0.32, "power2.out", 130);
+              return;
+            }
+
+            // Active Hit Songs lock zone
+            if (scrollY >= start - 4 && scrollY <= end + 4) {
+              currentStep = getNearestStep(scrollY);
+
+              if (
+                now < cooldownUntil ||
+                (now < cooldownUntil + 380 && isInertiaTail)
+              ) {
+                e.preventDefault();
+                return;
+              }
+
+              // Release cleanly at the boundaries so user is never trapped
+              if (currentStep === 0 && direction === -1) return;
+              if (
+                currentStep === HIT_STEP_LABELS.length - 1 &&
+                direction === 1
+              ) {
+                return;
+              }
+
+              e.preventDefault();
+
+              if ((wheelAccum > 0 && dy < 0) || (wheelAccum < 0 && dy > 0)) {
+                wheelAccum = 0;
+              }
+              wheelAccum += dy;
+              if (wheelAccumTimer !== null) {
+                window.clearTimeout(wheelAccumTimer);
+              }
+              wheelAccumTimer = window.setTimeout(() => {
+                wheelAccum = 0;
+                wheelAccumTimer = null;
+              }, 120);
+
+              if (Math.abs(wheelAccum) >= 12) {
+                stepDirection(direction);
+              }
+            }
+          };
+
+          const onTouchStart = (e: TouchEvent) => {
+            const target = e.target as HTMLElement | null;
+            touchIgnore = Boolean(target?.closest("a, button"));
+            touchHandled = false;
+            if (e.touches.length > 0) {
+              touchStartY = e.touches[0].clientY;
+            }
+          };
+
+          const onTouchMove = (e: TouchEvent) => {
+            if (touchIgnore || e.touches.length === 0) return;
+
+            if (isTransitioning) {
+              e.preventDefault();
+              return;
+            }
+
+            const dy = touchStartY - e.touches[0].clientY;
+            if (Math.abs(dy) < 6) return;
+            const direction: 1 | -1 = dy > 0 ? 1 : -1;
+
+            const scrollY = window.scrollY;
+            const vh = window.innerHeight || 800;
+            const start = hitsSt.start;
+            const end = hitsSt.end;
+
+            if (
+              direction === 1 &&
+              scrollY > start - vh * 0.92 &&
+              scrollY < start &&
+              scrollY >= start - vh * 0.52
+            ) {
+              e.preventDefault();
+              if (!touchHandled && Math.abs(dy) >= 22) {
+                touchHandled = true;
+                lockToStep(0, 0.32, "power2.out", 130);
+              }
+              return;
+            }
+
+            if (
+              direction === -1 &&
+              scrollY < end + vh * 0.92 &&
+              scrollY > end &&
+              scrollY <= end + vh * 0.52
+            ) {
+              e.preventDefault();
+              if (!touchHandled && Math.abs(dy) >= 22) {
+                touchHandled = true;
+                lockToStep(HIT_STEP_LABELS.length - 1, 0.32, "power2.out", 130);
+              }
+              return;
+            }
+
+            if (scrollY >= start - 4 && scrollY <= end + 4) {
+              currentStep = getNearestStep(scrollY);
+
+              if (currentStep === 0 && direction === -1) return;
+              if (
+                currentStep === HIT_STEP_LABELS.length - 1 &&
+                direction === 1
+              ) {
+                return;
+              }
+
+              e.preventDefault();
+              if (
+                !touchHandled &&
+                performance.now() >= cooldownUntil &&
+                Math.abs(dy) >= 24
+              ) {
+                touchHandled = true;
+                stepDirection(direction);
+              }
+            }
+          };
+
+          const onTouchEnd = () => {
+            touchHandled = false;
+            touchIgnore = false;
+          };
+
+          const onKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null;
+            if (
+              target &&
+              (target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.isContentEditable)
+            ) {
+              return;
+            }
+
+            let direction: 1 | -1 | 0 = 0;
+            if (
+              e.key === "ArrowDown" ||
+              e.key === "PageDown" ||
+              (e.key === " " && !e.shiftKey)
+            ) {
+              direction = 1;
+            } else if (
+              e.key === "ArrowUp" ||
+              e.key === "PageUp" ||
+              (e.key === " " && e.shiftKey)
+            ) {
+              direction = -1;
+            }
+            if (direction === 0) return;
+
+            const scrollY = window.scrollY;
+            if (scrollY < hitsSt.start - 4 || scrollY > hitsSt.end + 4) return;
+
+            if (isTransitioning) {
+              e.preventDefault();
+              return;
+            }
+
+            currentStep = getNearestStep(scrollY);
+            if (currentStep === 0 && direction === -1) return;
+            if (currentStep === HIT_STEP_LABELS.length - 1 && direction === 1) {
+              return;
+            }
+
+            e.preventDefault();
+            stepDirection(direction);
+          };
+
+          // Fallback settle snap if user drags the scrollbar manually and releases mid-transition
+          const onScrollSettle = () => {
+            if (isTransitioning) return;
+            if (settleTimer !== null) {
+              window.clearTimeout(settleTimer);
+              settleTimer = null;
+            }
+            const scrollY = window.scrollY;
+            if (scrollY < hitsSt.start + 8 || scrollY > hitsSt.end - 8) return;
+            settleTimer = window.setTimeout(() => {
+              settleTimer = null;
+              if (isTransitioning) return;
+              const y = window.scrollY;
+              if (y < hitsSt.start + 8 || y > hitsSt.end - 8) return;
+              const nearest = getNearestStep(y);
+              if (Math.abs(y - getStepScrollY(nearest)) > 10) {
+                lockToStep(nearest, 0.36, "power2.out", 100);
+              }
+            }, 220);
+          };
+
+          const onHashChange = () => cancelHitsScrollTween();
+
+          window.addEventListener("wheel", onWheel, { passive: false });
+          window.addEventListener("touchstart", onTouchStart, { passive: true });
+          window.addEventListener("touchmove", onTouchMove, { passive: false });
+          window.addEventListener("touchend", onTouchEnd, { passive: true });
+          window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+          window.addEventListener("keydown", onKeyDown);
+          window.addEventListener("scroll", onScrollSettle, { passive: true });
+          window.addEventListener("hashchange", onHashChange);
+
+          cleanupHitsLock = () => {
+            cancelHitsScrollTween();
+            if (wheelAccumTimer !== null) window.clearTimeout(wheelAccumTimer);
+            if (settleTimer !== null) window.clearTimeout(settleTimer);
+            window.removeEventListener("wheel", onWheel);
+            window.removeEventListener("touchstart", onTouchStart);
+            window.removeEventListener("touchmove", onTouchMove);
+            window.removeEventListener("touchend", onTouchEnd);
+            window.removeEventListener("touchcancel", onTouchEnd);
+            window.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("scroll", onScrollSettle);
+            window.removeEventListener("hashchange", onHashChange);
+          };
+        }
       }
 
       /* ================================================================
@@ -1500,7 +1895,10 @@ export default function LandingExperience() {
       }
     }, root);
 
-    return () => ctx.revert();
+    return () => {
+      cleanupHitsLock?.();
+      ctx.revert();
+    };
   }, []);
 
   return (
