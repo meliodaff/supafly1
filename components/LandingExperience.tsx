@@ -265,7 +265,7 @@ const REEL_FRAMES = [
   {
     src: assetUrl("/groupPhoto/image copy.png"),
     alt: "Raw live crew energy",
-    note: "stay fly",
+    note: "stay high",
     size: "w-[78vw] sm:w-[50vw] lg:w-[40vw] aspect-[4/3]",
     offset: "self-center sm:self-end sm:mb-20",
   },
@@ -3130,7 +3130,7 @@ export default function LandingExperience() {
 
               <div className="my-auto text-center">
                 <span className="font-lacquer inline-block -rotate-3 text-xl text-black sm:text-4xl">
-                  stay fly.
+                  stay high.
                 </span>
                 <h2 className="mt-2 text-[clamp(3.5rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.045em] text-black">
                   SUPA<span className="mr-[0.045em] inline-block">F</span>LY
