@@ -109,7 +109,7 @@ export default function LandingExperience() {
   }, [activeHeroVideo]);
 
   // Seamless auto-advancing playback across gtfa/3.mp4 -> gtfa/1.mp4 -> gtfa/5.mp4
-  // Starts once Section 02 reaches ~55% scroll and continues playing afterwards
+  // Starts once Section 02 reaches 25% scroll and continues playing afterwards
   useEffect(() => {
     gengoVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
@@ -211,12 +211,12 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: maskSectionRef.current,
             start: "top top",
-            end: "+=210%",
+            end: "+=230%",
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              if (!gengoVideoStartedRef.current && self.progress >= 0.55) {
+              if (!gengoVideoStartedRef.current && self.progress >= 0.25) {
                 gengoVideoStartedRef.current = true;
                 setGengoVideoStarted(true);
               }
@@ -225,15 +225,13 @@ export default function LandingExperience() {
         });
 
         maskTl
-          // Portrait rises subtly behind the giant FLY mask
+          // Video frame rises subtly behind the giant GENGO mask
           .fromTo(
             ".mask-photo-primary",
             { scale: 1.26, yPercent: 6 },
             { scale: 1.02, yPercent: -4, duration: 1.4, ease: "none" },
             0
           )
-          // Fade minimal poster footer credits out as we dive in
-          .to(".mask-credits", { yPercent: 100, opacity: 0, duration: 0.45 }, 0.1)
           // Massive scale-through on the SVG stencil plate (centered on the diagonal stroke of "N" in "GENGO")
           .to(
             ".mask-svg-plate",
@@ -246,21 +244,21 @@ export default function LandingExperience() {
             0.25
           )
           .to(".mask-svg-plate", { opacity: 0, duration: 0.25 }, 1.25)
-          // Reveal the skyward manifesto phrase cleanly over the full-bleed portrait
+          // Reveal Supafly biography cleanly over the playing monochrome video
           .fromTo(
             ".mask-reveal-quote",
-            { yPercent: 40, opacity: 0, scale: 0.92 },
-            { yPercent: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" },
+            { yPercent: 28, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.45, ease: "power3.out" },
             1.15
           )
-          // Cross-fade into the dramatic blue-lit underground shot
+          // Cross-fade into the GENGO / FIVERS street shot near the end of the section
           .fromTo(
             ".mask-photo-secondary",
             { opacity: 0, scale: 1.15 },
-            { opacity: 1, scale: 1.0, duration: 0.7, ease: "none" },
-            1.45
+            { opacity: 1, scale: 1.0, duration: 0.65, ease: "none" },
+            1.85
           )
-          .to(".mask-reveal-quote", { yPercent: -35, opacity: 0, duration: 0.4 }, 1.85);
+          .to(".mask-reveal-quote", { yPercent: -24, opacity: 0, duration: 0.4 }, 2.15);
       }
 
       /* ================================================================
@@ -502,11 +500,26 @@ export default function LandingExperience() {
             <div className="absolute inset-0 bg-black/35" />
           </div>
 
-          {/* Minimal Floating Reveal Text After Zooming Through Mask */}
-          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center opacity-0">
-            <span className="font-lacquer -rotate-2 text-[clamp(2rem,6vw,5rem)] text-[#F2EFE9] drop-shadow-[0_6px_30px_rgba(0,0,0,0.9)]">
-              gengo · fivers.
-            </span>
+          {/* Supafly Biography Reveal over the Playing Video */}
+          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/45 to-transparent px-6 pb-12 opacity-0 sm:px-12 sm:pb-16 lg:px-16">
+            <div className="max-w-3xl text-left">
+              <h2 className="text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-[0.9] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
+                BRIX JAMES ADO-AN — SUPAFLY
+              </h2>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F2EFE9]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] sm:text-base lg:text-lg">
+                Filipino hip-hop artist, singer, and songwriter representing{" "}
+                <span className="font-bold text-white">Greenhouse Records</span>{" "}
+                and the{" "}
+                <span className="font-bold text-white">FIVERS / GENGO</span>{" "}
+                collective. Known for fusing raw street lyricism with smooth
+                melodic cadence, he cemented his mark with the 2022 album{" "}
+                <span className="italic text-white">Bakasakali</span> and
+                standout releases across the contemporary Pinoy rap scene.
+              </p>
+              <span className="font-lacquer mt-4 inline-block -rotate-1 text-base text-[#F2EFE9]/80 sm:text-xl">
+                greenhouse records · bakasakali · gengo
+              </span>
+            </div>
           </div>
 
           {/* Solid rgb(0, 0, 139) Stencil Mask Plate with Giant "GENGO" Cutout */}
@@ -544,22 +557,6 @@ export default function LandingExperience() {
                 mask="url(#gengo-cutout-mask)"
               />
             </svg>
-          </div>
-
-          {/* Ultra-Minimal Poster Credits Strip (bottom-right only) */}
-          <div className="mask-credits pointer-events-none absolute right-0 bottom-0 left-0 z-30 flex items-end justify-end px-6 pb-6 text-[11px] font-bold uppercase tracking-[0.2em] text-black sm:px-10 sm:pb-8">
-            <div className="flex gap-10 text-right leading-snug sm:gap-16">
-              <div>
-                <p>GREENHOUSE</p>
-                <p>RECORDS</p>
-                <p>FIVERS</p>
-              </div>
-              <div className="hidden sm:block">
-                <p>GENGO</p>
-                <p>BOYZ</p>
-                <p>PH</p>
-              </div>
-            </div>
           </div>
         </section>
 
