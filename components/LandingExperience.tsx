@@ -4,19 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { assetUrl, mediaUrl } from "@/lib/assets";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const HERO_VIDEOS = [
-  "/videos/01.mp4",
-  "/videos/2.mp4",
-  "/videos/3.mp4",
+  mediaUrl("/videos/01.mp4"),
+  mediaUrl("/videos/2.mp4"),
+  mediaUrl("/videos/3.mp4"),
 ] as const;
 
 const GENGO_VIDEOS = [
-  "/videos/gtfa/3.mp4",
-  "/videos/gtfa/1.mp4",
-  "/videos/gtfa/5.mp4",
+  mediaUrl("/videos/gtfa/3.mp4"),
+  mediaUrl("/videos/gtfa/1.mp4"),
+  mediaUrl("/videos/gtfa/5.mp4"),
 ] as const;
 
 interface AlbumTrack {
@@ -42,7 +43,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "BAKASAKALI",
     year: "2022",
     subtitle: "Greenhouse Records · Official Album",
-    cover: "/albumCover/bakasakali.png",
+    cover: assetUrl("/albumCover/bakasakali.png"),
     tracks: [
       { num: "01", title: "Intro" },
       { num: "02", title: "Aking Pangarap" },
@@ -68,7 +69,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "EIGHT",
     year: "2023",
     subtitle: "Because & Supafly · Official Album",
-    cover: "/albumCover/8.png",
+    cover: assetUrl("/albumCover/8.png"),
     tracks: [
       { num: "01", title: "Eight", feat: "feat. Because" },
       { num: "02", title: "Wassup!", feat: "feat. Because" },
@@ -86,7 +87,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "G10CSHEEP",
     year: "2025",
     subtitle: "Greenhouse Records · Official Album",
-    cover: "/albumCover/G10C.png",
+    cover: assetUrl("/albumCover/G10C.png"),
     tracks: [
       { num: "01", title: "PICKY", feat: "feat. Awie" },
       { num: "02", title: "LOOT", feat: "feat. Hellmerry & BRX" },
@@ -130,13 +131,13 @@ const ALBUMS: AlbumEntry[] = [
 ];
 
 const ANSWER_THE_G_VIDEOS = [
-  "/videos/answer%20the%20G/1.mp4",
-  "/videos/answer%20the%20G/2.mp4",
-  "/videos/answer%20the%20G/3.mp4",
-  "/videos/answer%20the%20G/4.mp4",
-  "/videos/answer%20the%20G/5.mp4",
-  "/videos/answer%20the%20G/6.mp4",
-  "/videos/answer%20the%20G/7.mp4",
+  mediaUrl("/videos/answer the G/1.mp4"),
+  mediaUrl("/videos/answer the G/2.mp4"),
+  mediaUrl("/videos/answer the G/3.mp4"),
+  mediaUrl("/videos/answer the G/4.mp4"),
+  mediaUrl("/videos/answer the G/5.mp4"),
+  mediaUrl("/videos/answer the G/6.mp4"),
+  mediaUrl("/videos/answer the G/7.mp4"),
 ] as const;
 
 interface HitSong {
@@ -159,21 +160,21 @@ const HIT_SONGS: HitSong[] = [
     title: "SAKIN KA",
     views: "11M+ views",
     year: "2024",
-    video: "/videos/5.mp4",
+    video: mediaUrl("/videos/5.mp4"),
   },
   {
     index: "03",
     title: "PUFF ME UP",
     views: "40M+ views",
     year: "2025",
-    video: "/videos/6.mp4",
+    video: mediaUrl("/videos/6.mp4"),
   },
   {
     index: "04",
     title: "U LOST",
     views: "25M+ views",
     year: "2024",
-    video: "/videos/7.mp4",
+    video: mediaUrl("/videos/7.mp4"),
   },
 ];
 
@@ -223,39 +224,39 @@ function shuffleInterpolate(
 
 const REEL_FRAMES = [
   {
-    src: "/groupPhoto/image copy 4.png",
+    src: assetUrl("/groupPhoto/image copy 4.png"),
     alt: "FIVERS and GENGO street formation",
     note: "fivers / gengo",
-    size: "w-[82vw] sm:w-[58vw] lg:w-[48vw] aspect-[4/3]",
-    offset: "self-start mt-16 sm:mt-20",
+    size: "w-[80vw] sm:w-[58vw] lg:w-[48vw] aspect-[4/3]",
+    offset: "self-center sm:self-start sm:mt-20",
   },
   {
-    src: "/groupPhoto/image copy 2.png",
+    src: assetUrl("/groupPhoto/image copy 2.png"),
     alt: "Greenhouse Records flag raised at night",
     note: "and then we bounce...",
     size: "w-[78vw] sm:w-[52vw] lg:w-[42vw] aspect-[4/3]",
-    offset: "self-end mb-12 sm:mb-16",
+    offset: "self-center sm:self-end sm:mb-16",
   },
   {
-    src: "/groupPhoto/image.png",
+    src: assetUrl("/groupPhoto/image.png"),
     alt: "Monochrome crew beside van",
     note: "manila",
     size: "w-[82vw] sm:w-[58vw] lg:w-[48vw] aspect-[16/9]",
     offset: "self-center",
   },
   {
-    src: "/groupPhoto/image copy 3.png",
+    src: assetUrl("/groupPhoto/image copy 3.png"),
     alt: "Hooded GENGO formation",
     note: "no ceiling",
-    size: "w-[74vw] sm:w-[48vw] lg:w-[38vw] aspect-[4/3]",
-    offset: "self-start mt-16 sm:mt-24",
+    size: "w-[76vw] sm:w-[48vw] lg:w-[38vw] aspect-[4/3]",
+    offset: "self-center sm:self-start sm:mt-24",
   },
   {
-    src: "/groupPhoto/image copy.png",
+    src: assetUrl("/groupPhoto/image copy.png"),
     alt: "Raw live crew energy",
     note: "stay fly",
-    size: "w-[76vw] sm:w-[50vw] lg:w-[40vw] aspect-[4/3]",
-    offset: "self-end mb-14 sm:mb-20",
+    size: "w-[78vw] sm:w-[50vw] lg:w-[40vw] aspect-[4/3]",
+    offset: "self-center sm:self-end sm:mb-20",
   },
 ];
 
@@ -577,6 +578,9 @@ export default function LandingExperience() {
       return () => observer.disconnect();
     }
 
+    // Prevent iOS Safari / mobile browser address-bar show/hide from jarring pinned timelines
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const ctx = gsap.context(() => {
       // Global scroll progress hairline
       gsap.to(".scroll-progress-bar", {
@@ -702,16 +706,15 @@ export default function LandingExperience() {
             ry += node.offsetTop;
             node = node.offsetParent as HTMLElement | null;
           }
-          const w = brxArtEl.offsetWidth || 500;
-          const targetBig = Math.min(
-            brxEl.clientWidth * 0.94,
-            brxEl.clientHeight * 0.95,
-            940
-          );
+          const w = brxArtEl.offsetWidth || 300;
+          const isMobile = brxEl.clientWidth < 768;
+          const targetBig = isMobile
+            ? Math.min(brxEl.clientWidth * 0.86, brxEl.clientHeight * 0.54, 420)
+            : Math.min(brxEl.clientWidth * 0.94, brxEl.clientHeight * 0.95, 940);
           return {
             dx: brxEl.clientWidth / 2 - rx,
             dy: brxEl.clientHeight / 2 - ry,
-            bigScale: Math.max(targetBig / w, 1.55),
+            bigScale: Math.max(targetBig / w, isMobile ? 1.4 : 1.55),
           };
         };
 
@@ -885,9 +888,15 @@ export default function LandingExperience() {
         const centerX = (idx: number) =>
           section.clientWidth / 2 - getRestCenter(covers[idx]).x;
         const centerY = (idx: number) =>
-          section.clientHeight * 0.46 - getRestCenter(covers[idx]).y;
-        const heroScale = (idx: number) =>
-          Math.min(section.clientWidth * 0.56, 370) / getRestCenter(covers[idx]).w;
+          section.clientHeight * (section.clientWidth < 640 ? 0.44 : 0.46) -
+          getRestCenter(covers[idx]).y;
+        const heroScale = (idx: number) => {
+          const isMobile = section.clientWidth < 640;
+          const targetSize = isMobile
+            ? Math.min(section.clientWidth * 0.64, section.clientHeight * 0.36, 260)
+            : Math.min(section.clientWidth * 0.56, 370);
+          return targetSize / getRestCenter(covers[idx]).w;
+        };
 
         const albumTl = gsap.timeline({
           scrollTrigger: {
@@ -1339,7 +1348,8 @@ export default function LandingExperience() {
           .to(
             ".hits-stage-box",
             {
-              y: () => hitsEl.clientHeight * 0.27,
+              y: () =>
+                hitsEl.clientHeight * (hitsEl.clientWidth < 640 ? 0.22 : 0.27),
               duration: 2.6,
               ease: "sine.inOut",
             },
@@ -1348,8 +1358,8 @@ export default function LandingExperience() {
           .to(
             kickerSlot,
             {
-              scale: 0.7,
-              y: 12,
+              scale: () => (hitsEl.clientWidth < 640 ? 0.8 : 0.7),
+              y: () => (hitsEl.clientWidth < 640 ? 6 : 12),
               transformOrigin: "left bottom",
               duration: 2.6,
               ease: "sine.inOut",
@@ -1359,7 +1369,7 @@ export default function LandingExperience() {
           .to(
             headingSlot,
             {
-              scale: 0.3,
+              scale: () => (hitsEl.clientWidth < 640 ? 0.55 : 0.3),
               transformOrigin: "left top",
               duration: 2.6,
               ease: "sine.inOut",
@@ -1552,13 +1562,13 @@ export default function LandingExperience() {
           </div>
 
           {/* Bottom-Left Poster Typography Lockup */}
-          <div className="relative z-10 flex flex-1 flex-col items-start justify-end px-6 pb-8 text-left sm:px-10 sm:pb-10">
-            <p className="hero-eyebrow mb-2 text-xs font-bold uppercase tracking-[0.38em] text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-sm">
+          <div className="relative z-10 flex flex-1 flex-col items-start justify-end px-5 pb-10 text-left sm:px-10 sm:pb-10">
+            <p className="hero-eyebrow mb-2 text-[10px] font-bold uppercase tracking-[0.32em] text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-sm sm:tracking-[0.38em]">
               GREENHOUSE RECORDS · MANILA
             </p>
 
             <div className="relative select-none">
-              <h1 className="hero-word font-sans whitespace-nowrap text-[clamp(4.2rem,13.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.02em] text-white [-webkit-text-stroke:0.032em_#FFFFFF] [paint-order:stroke_fill] drop-shadow-[0_14px_40px_rgba(0,0,0,0.92)]">
+              <h1 className="hero-word font-sans whitespace-nowrap text-[clamp(3.1rem,15vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.02em] text-white [-webkit-text-stroke:0.032em_#FFFFFF] [paint-order:stroke_fill] drop-shadow-[0_14px_40px_rgba(0,0,0,0.92)]">
                 SUPA<span className="mr-[0.035em] inline-block">F</span>LY
               </h1>
             </div>
@@ -1602,7 +1612,7 @@ export default function LandingExperience() {
           {/* Underlying Full-Bleed Portrait 2 (GENGO / FIVERS street formation) */}
           <div className="mask-photo-secondary absolute inset-0 opacity-0">
             <Image
-              src="/groupPhoto/image copy 4.png"
+              src={assetUrl("/groupPhoto/image copy 4.png")}
               alt="FIVERS and GENGO street formation"
               fill
               sizes="100vw"
@@ -1612,12 +1622,12 @@ export default function LandingExperience() {
           </div>
 
           {/* Supafly Biography Reveal over the Playing Video */}
-          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/45 to-transparent px-6 pb-12 opacity-0 sm:px-12 sm:pb-16 lg:px-16">
+          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/50 to-transparent px-5 pb-10 opacity-0 sm:px-12 sm:pb-16 lg:px-16">
             <div className="max-w-3xl text-left">
-              <h2 className="text-[clamp(2rem,5.2vw,4.5rem)] font-black uppercase leading-[0.9] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
+              <h2 className="text-[clamp(1.6rem,6.6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
                 BRIX JAMES ADO-AN — SUPAFLY
               </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F2EFE9]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] sm:text-base lg:text-lg">
+              <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-[#F2EFE9]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] sm:mt-4 sm:text-base lg:text-lg">
                 Filipino hip-hop artist, singer, and songwriter representing{" "}
                 <span className="font-bold text-white">Greenhouse Records</span>{" "}
                 and the{" "}
@@ -1627,16 +1637,52 @@ export default function LandingExperience() {
                 <span className="italic text-white">Bakasakali</span> and
                 standout releases across the contemporary Pinoy rap scene.
               </p>
-              <span className="font-lacquer mt-4 inline-block -rotate-1 text-base text-[#F2EFE9]/80 sm:text-xl">
+              <span className="font-lacquer mt-3 inline-block -rotate-1 text-sm text-[#F2EFE9]/80 sm:mt-4 sm:text-xl">
                 greenhouse records · bakasakali · gengo
               </span>
             </div>
           </div>
 
-          {/* Solid Monochrome Stencil Mask Plate with Giant "GENGO" Cutout */}
+          {/* Solid Monochrome Stencil Mask Plate with Giant "GENGO" Cutout (responsive mobile + desktop viewBox) */}
           <div className="mask-svg-plate pointer-events-none absolute inset-0 z-20">
+            {/* Mobile Portrait SVG so the full word GENGO spans edge-to-edge cleanly on phones */}
             <svg
-              className="h-full w-full"
+              className="h-full w-full sm:hidden"
+              viewBox="0 0 600 1000"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <defs>
+                <mask id="gengo-cutout-mask-mobile">
+                  <rect width="600" height="1000" fill="white" />
+                  <text
+                    x="50%"
+                    y="55%"
+                    textAnchor="middle"
+                    fill="black"
+                    fontWeight="900"
+                    fontSize="218"
+                    letterSpacing="-6"
+                    style={{
+                      fontFamily:
+                        '"Prachason Neue SemiCondensed", var(--font-prachason-fallback), sans-serif',
+                    }}
+                  >
+                    GENGO
+                  </text>
+                </mask>
+              </defs>
+              <rect
+                width="600"
+                height="1000"
+                fill="#F2EFE9"
+                mask="url(#gengo-cutout-mask-mobile)"
+              />
+            </svg>
+
+            {/* Desktop & Tablet Widescreen SVG */}
+            <svg
+              className="hidden h-full w-full sm:block"
               viewBox="0 0 1600 900"
               preserveAspectRatio="xMidYMid slice"
               aria-hidden="true"
@@ -1684,7 +1730,7 @@ export default function LandingExperience() {
           {/* BRX audio track at public/videos/brx/audio.mp3 */}
           <audio
             ref={brxAudioRef}
-            src="/videos/brx/audio.mp3"
+            src={mediaUrl("/videos/brx/audio.mp3")}
             loop
             preload="auto"
             onPlay={() => {
@@ -1704,13 +1750,13 @@ export default function LandingExperience() {
           />
 
           {/* ACT 1: Opening Statement */}
-          <div className="brx-act-1 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center motion-reduce:relative motion-reduce:py-24">
-            <span className="brx-statement-line font-lacquer mb-4 -rotate-2 text-lg text-[#F2EFE9]/70 sm:text-2xl">
+          <div className="brx-act-1 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center motion-reduce:relative motion-reduce:py-24">
+            <span className="brx-statement-line font-lacquer mb-3 -rotate-2 text-base text-[#F2EFE9]/70 sm:mb-4 sm:text-2xl">
               but
             </span>
-            <h2 className="flex flex-col items-center text-[clamp(2.8rem,10.5vw,9.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#F2EFE9]">
+            <h2 className="flex flex-col items-center text-[clamp(2.2rem,10.2vw,9.5rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] text-[#F2EFE9]">
               <span className="brx-statement-line">BEFORE HE BECAME</span>
-              <span className="brx-statement-line text-[#F2EFE9]/25 line-through decoration-white/35 decoration-[3px]">
+              <span className="brx-statement-line text-[#F2EFE9]/25 line-through decoration-white/35 decoration-[2px] sm:decoration-[3px]">
                 SUPAFLY,
               </span>
               <span className="brx-statement-line text-white">
@@ -1720,13 +1766,15 @@ export default function LandingExperience() {
           </div>
 
           {/* ACT 2: Big Centered Balaclava + Headphones -> Glides Left & Shrinks -> Right-Side BRX Story */}
-          <div className="brx-act-2 invisible absolute inset-0 z-20 flex items-center px-6 py-10 opacity-0 sm:px-10 lg:px-16 motion-reduce:visible motion-reduce:relative motion-reduce:opacity-100">
-            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-10 md:grid-cols-12 lg:gap-14">
+          <div className="brx-act-2 invisible absolute inset-0 z-20 flex items-center px-5 py-6 opacity-0 sm:px-10 sm:py-10 lg:px-16 motion-reduce:visible motion-reduce:relative motion-reduce:opacity-100">
+            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-5 sm:gap-8 md:grid-cols-12 md:gap-10 lg:gap-14">
               {/* Left (6 cols): Starts BIG & DEAD-CENTER, then glides smoothly here */}
               <div className="md:col-span-6">
-                <div className="brx-bkb-art relative mx-auto aspect-square w-[78vw] max-w-[540px] will-change-transform md:w-full">
+                <div className="brx-bkb-art relative mx-auto aspect-square w-[46vw] max-w-[205px] will-change-transform sm:w-[52vw] sm:max-w-[290px] md:w-full md:max-w-[540px]">
                   <Image
-                    src="/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.png"
+                    src={assetUrl(
+                      "/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.png"
+                    )}
                     alt="Matte-black headphones framing a centered knit balaclava for BKB by BRX"
                     fill
                     sizes="(max-width: 768px) 84vw, 940px"
@@ -1737,13 +1785,13 @@ export default function LandingExperience() {
 
               {/* Right (6 cols): Reveals after artwork moves left */}
               <div className="md:col-span-6">
-                <span className="brx-era-copy font-lacquer inline-block -rotate-2 text-lg text-[#F2EFE9]/75 sm:text-2xl">
+                <span className="brx-era-copy font-lacquer inline-block -rotate-2 text-base text-[#F2EFE9]/75 sm:text-2xl">
                   bkb · brx
                 </span>
-                <h3 className="brx-era-copy mt-3 text-[clamp(2.4rem,5.8vw,5.2rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] text-white">
+                <h3 className="brx-era-copy mt-2 text-[clamp(1.65rem,6.6vw,5.2rem)] font-black uppercase leading-[0.9] tracking-[-0.035em] text-white sm:mt-3">
                   THIS IS ONE OF THE SONGS THAT BRX MADE.
                 </h3>
-                <p className="brx-era-copy mt-5 max-w-xl text-sm leading-relaxed text-[#F2EFE9]/75 sm:text-base lg:text-lg">
+                <p className="brx-era-copy mt-3 max-w-xl text-xs leading-relaxed text-[#F2EFE9]/75 sm:mt-5 sm:text-base lg:text-lg">
                   Raw, stripped-down, and unfiltered — before he ever became{" "}
                   <span className="font-bold text-white">Supafly</span>, tracks
                   like <span className="font-bold text-white">BKB</span> laid
@@ -1751,11 +1799,11 @@ export default function LandingExperience() {
                 </p>
 
                 {/* Minimal Hairline Audio Bar (zero cards) */}
-                <div className="brx-era-copy mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-b border-white/20 py-4">
-                  <div className="flex items-center gap-4">
+                <div className="brx-era-copy mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-b border-white/20 py-3 sm:mt-8 sm:gap-4 sm:py-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
                     <div
                       aria-hidden="true"
-                      className="flex h-5 items-end gap-[3px]"
+                      className="flex h-4 items-end gap-[3px] sm:h-5"
                     >
                       {[0, 0.18, 0.36, 0.12].map((delay, barIdx) => (
                         <span
@@ -1776,10 +1824,10 @@ export default function LandingExperience() {
                     </div>
 
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white sm:text-xs sm:tracking-[0.24em]">
                         {brxPlaying ? "NOW PLAYING · BKB — BRX" : "BKB — BRX"}
                       </p>
-                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F2EFE9]/50">
+                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#F2EFE9]/50 sm:text-[10px] sm:tracking-[0.18em]">
                         {brxAudioMissing
                           ? "Add audio file at public/videos/brx/audio.mp3"
                           : brxNeedsClick
@@ -1795,7 +1843,7 @@ export default function LandingExperience() {
                     <button
                       type="button"
                       onClick={toggleBrxAudio}
-                      className="cursor-pointer border-b border-white pb-1 text-xs font-bold uppercase tracking-[0.24em] text-white transition-opacity hover:opacity-60"
+                      className="cursor-pointer border-b border-white pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
                     >
                       {brxPlaying ? "Pause ❚❚" : "Play Track ▶"}
                     </button>
@@ -1806,15 +1854,15 @@ export default function LandingExperience() {
           </div>
 
           {/* ACT 3: Bridge Into The Albums ("AND THE REST IS HISTORY.") */}
-          <div className="brx-act-3 invisible pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-6 text-center opacity-0 motion-reduce:visible motion-reduce:relative motion-reduce:py-24 motion-reduce:opacity-100">
-            <span className="brx-history-meta font-lacquer mb-3 -rotate-2 text-lg text-[#F2EFE9]/75 sm:text-2xl">
+          <div className="brx-act-3 invisible pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-5 text-center opacity-0 motion-reduce:visible motion-reduce:relative motion-reduce:py-24 motion-reduce:opacity-100">
+            <span className="brx-history-meta font-lacquer mb-3 -rotate-2 text-base text-[#F2EFE9]/75 sm:text-2xl">
               from brx to supafly...
             </span>
-            <h2 className="brx-history-title text-[clamp(2.8rem,11.5vw,11rem)] font-black uppercase leading-[0.84] tracking-[-0.035em] text-white">
+            <h2 className="brx-history-title text-[clamp(2.25rem,11vw,11rem)] font-black uppercase leading-[0.86] tracking-[-0.035em] text-white">
               <span className="block whitespace-nowrap">AND THE REST</span>
               <span className="block whitespace-nowrap">IS HISTORY.</span>
             </h2>
-            <p className="brx-history-meta mt-8 text-[11px] font-bold uppercase tracking-[0.34em] text-[#F2EFE9]/60">
+            <p className="brx-history-meta mt-6 text-[10px] font-bold uppercase tracking-[0.3em] text-[#F2EFE9]/60 sm:mt-8 sm:text-[11px] sm:tracking-[0.34em]">
               THE ALBUMS ↓
             </p>
           </div>
@@ -1851,7 +1899,7 @@ export default function LandingExperience() {
 
                   {/* Top credit */}
                   <p
-                    className={`album-slide-${idx}-meta relative z-10 mb-3 text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/75 sm:text-sm`}
+                    className={`album-slide-${idx}-meta relative z-10 mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F2EFE9]/75 sm:text-sm sm:tracking-[0.34em]`}
                   >
                     {idx === 1
                       ? "Because & Supafly Present"
@@ -1860,19 +1908,19 @@ export default function LandingExperience() {
 
                   {/* Colossal condensed title layered BEHIND the live album cover */}
                   <h2
-                    className={`album-slide-${idx}-title pointer-events-none select-none whitespace-nowrap text-center text-[clamp(4.4rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] text-[#F2EFE9]`}
+                    className={`album-slide-${idx}-title pointer-events-none select-none whitespace-nowrap text-center text-[clamp(3.2rem,17vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] text-[#F2EFE9]`}
                   >
                     {album.watermark}
                   </h2>
 
                   {/* Minimal bottom credit + links */}
                   <div
-                    className={`album-slide-${idx}-meta pointer-events-auto relative z-10 mt-44 flex flex-col items-center gap-4 text-center sm:mt-52`}
+                    className={`album-slide-${idx}-meta pointer-events-auto relative z-10 mt-36 flex flex-col items-center gap-3 text-center sm:mt-52 sm:gap-4`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.34em] text-[#F2EFE9]/80 sm:text-sm">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F2EFE9]/80 sm:text-sm sm:tracking-[0.34em]">
                       {album.year} · Official Album · {album.index} / 03
                     </p>
-                    <div className="flex items-center gap-8 text-xs font-bold uppercase tracking-[0.26em] text-[#F2EFE9]">
+                    <div className="flex items-center gap-6 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F2EFE9] sm:gap-8 sm:text-xs sm:tracking-[0.26em]">
                       <a
                         href="https://open.spotify.com"
                         target="_blank"
@@ -1897,35 +1945,35 @@ export default function LandingExperience() {
           </div>
 
           {/* Layer 2 (z-20): The ONE Real 3-Album Grid (covers move smoothly here with ZERO cuts) */}
-          <div className="pointer-events-none relative z-20 flex h-full w-full items-center px-4 py-6 sm:px-8 lg:px-14">
-            <div className="mx-auto grid w-full max-w-[1400px] grid-cols-3 gap-4 sm:gap-7 lg:gap-12">
+          <div className="pointer-events-none relative z-20 flex h-full w-full items-center px-3 py-4 sm:px-8 sm:py-6 lg:px-14">
+            <div className="mx-auto grid w-full max-w-[1400px] grid-cols-3 gap-2.5 sm:gap-7 lg:gap-12">
               {ALBUMS.map((album, colIdx) => (
                 <article key={album.title} className="flex min-w-0 flex-col">
                   {/* Single live album cover — glides from full-screen poster stance straight into this slot */}
                   <div
-                    className={`live-album-cover-${colIdx} pointer-events-auto relative aspect-square w-full max-w-[230px] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.95)] will-change-transform`}
+                    className={`live-album-cover-${colIdx} pointer-events-auto relative aspect-square w-full max-w-[230px] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.95)] will-change-transform`}
                   >
                     <Image
                       src={album.cover}
                       alt={`${album.title} album cover`}
                       fill
-                      sizes="(max-width: 768px) 60vw, 380px"
+                      sizes="(max-width: 768px) 64vw, 380px"
                       className="object-cover"
                     />
                   </div>
 
                   {/* Album Title & Year (appears once all 3 covers stand side by side) */}
-                  <div className="trio-heading mt-3 flex items-baseline justify-between gap-2 opacity-0 motion-reduce:opacity-100">
-                    <h3 className="truncate text-sm font-black uppercase leading-none tracking-[-0.02em] text-white sm:text-xl lg:text-2xl">
+                  <div className="trio-heading mt-2 flex items-baseline justify-between gap-1 opacity-0 motion-reduce:opacity-100 sm:mt-3 sm:gap-2">
+                    <h3 className="truncate text-[11px] font-black uppercase leading-none tracking-[-0.02em] text-white sm:text-xl lg:text-2xl">
                       {album.title}
                     </h3>
-                    <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[#F2EFE9]/55 sm:text-xs">
+                    <span className="hidden shrink-0 font-mono text-[10px] tracking-[0.18em] text-[#F2EFE9]/55 sm:inline sm:text-xs">
                       {album.year}
                     </span>
                   </div>
 
                   {/* Sweeping hairline divider */}
-                  <div className="trio-divider mt-2 mb-2 h-px w-full origin-left scale-x-0 bg-white/25 motion-reduce:scale-x-100" />
+                  <div className="trio-divider mt-1.5 mb-1.5 h-px w-full origin-left scale-x-0 bg-white/25 motion-reduce:scale-x-100 sm:mt-2 sm:mb-2" />
 
                   {/* Animated Song List Below Each Album Cover */}
                   <ol className="pointer-events-auto divide-y divide-white/10">
@@ -1937,13 +1985,13 @@ export default function LandingExperience() {
                             ? `${track.title} (${track.feat})`
                             : track.title
                         }
-                        className={`trio-col-${colIdx}-track group flex items-baseline gap-2 py-[3px] opacity-0 motion-reduce:opacity-100 sm:gap-3 sm:py-[4px] lg:py-[5px]`}
+                        className={`trio-col-${colIdx}-track group flex items-baseline gap-1 py-[2.5px] opacity-0 motion-reduce:opacity-100 sm:gap-3 sm:py-[4px] lg:py-[5px]`}
                       >
-                        <span className="w-4 shrink-0 font-mono text-[9px] tracking-[0.12em] text-[#F2EFE9]/40 transition-colors group-hover:text-white sm:text-[10px]">
+                        <span className="w-3 shrink-0 font-mono text-[8px] tracking-[0.06em] text-[#F2EFE9]/40 transition-colors group-hover:text-white sm:w-4 sm:text-[10px] sm:tracking-[0.12em]">
                           {track.num}
                         </span>
                         <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.01em] text-[#F2EFE9] transition-colors group-hover:text-white sm:text-xs lg:text-[13px]">
+                          <span className="truncate text-[9px] font-bold uppercase tracking-[0.01em] text-[#F2EFE9] transition-colors group-hover:text-white sm:shrink-0 sm:text-xs lg:text-[13px]">
                             {track.title}
                           </span>
                           {track.feat && (
@@ -1974,7 +2022,7 @@ export default function LandingExperience() {
           {/* Answer the G audio track — starts playing when Hit 01 appears */}
           <audio
             ref={atgAudioRef}
-            src="/videos/answer%20the%20G/audio.mp3"
+            src={mediaUrl("/videos/answer the G/audio.mp3")}
             loop
             preload="auto"
             onPlay={() => {
@@ -2033,7 +2081,7 @@ export default function LandingExperience() {
 
           {/* Layer 2: Shared Transforming Typography Stage
               Starts centered & monumental -> letter-by-letter transition -> glides left & shrinks to spotlight the MV */}
-          <div className="relative z-30 flex h-full w-full flex-col justify-between px-6 py-10 sm:px-12 sm:py-12 lg:px-16 motion-reduce:hidden">
+          <div className="relative z-30 flex h-full w-full flex-col justify-between px-5 py-8 sm:px-12 sm:py-12 lg:px-16 motion-reduce:hidden">
             {/* Clean Top Row (top-left empty, minimal year on top-right) */}
             <div className="flex items-center justify-end text-[11px] font-bold uppercase tracking-[0.3em] text-[#F2EFE9]/75">
               <span>{HIT_SONGS[activeHit]?.year}</span>
@@ -2042,23 +2090,23 @@ export default function LandingExperience() {
             {/* Shuffling Text Stage (starts centered -> shuffles -> glides left & shrinks to highlight MV) */}
             <div className="hits-stage-box my-auto flex w-full flex-col items-start will-change-transform">
               {/* Top Line: shuffles "selected cuts" -> "67M+ views" -> "11M+ views" -> "40M+ views" -> "25M+ views" */}
-              <div className="hits-kicker-slot relative h-10 w-full will-change-transform sm:h-14">
-                <span className="hits-kicker-text font-lacquer absolute inset-y-0 left-0 flex w-fit items-center -rotate-1 whitespace-nowrap text-xl text-[#F2EFE9]/95 sm:text-3xl">
+              <div className="hits-kicker-slot relative h-9 w-full will-change-transform sm:h-14">
+                <span className="hits-kicker-text font-lacquer absolute inset-y-0 left-0 flex w-fit items-center -rotate-1 whitespace-nowrap text-lg text-[#F2EFE9]/95 sm:text-3xl">
                   {HIT_SLOTS[0].kicker}
                 </span>
               </div>
 
               {/* Main Line: shuffles "HIT SONGS" -> "ANSWER THE G" -> "SAKIN KA" -> "PUFF ME UP" -> "U LOST" */}
-              <div className="hits-heading-slot relative mt-1 h-[clamp(3.6rem,14.5vw,13.5rem)] w-full will-change-transform">
-                <h2 className="hits-heading-text absolute inset-y-0 left-0 flex w-fit items-center whitespace-nowrap text-[clamp(2.8rem,12.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-white">
+              <div className="hits-heading-slot relative mt-1 h-[clamp(3rem,13vw,13.5rem)] w-full will-change-transform">
+                <h2 className="hits-heading-text absolute inset-y-0 left-0 flex w-fit items-center whitespace-nowrap text-[clamp(2.1rem,11.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-white">
                   {HIT_SLOTS[0].heading}
                 </h2>
               </div>
             </div>
 
             {/* Minimal Bottom Row: Streaming Links + 4-Step Progress Ticks */}
-            <div className="hits-bottom-bar flex items-center justify-between border-t border-white/15 pt-5 text-xs font-bold uppercase tracking-[0.26em] text-[#F2EFE9] opacity-0">
-              <div className="flex items-center gap-8">
+            <div className="hits-bottom-bar flex items-center justify-between gap-3 border-t border-white/15 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2EFE9] opacity-0 sm:pt-5 sm:text-xs sm:tracking-[0.26em]">
+              <div className="flex items-center gap-5 sm:gap-8">
                 <a
                   href="https://open.spotify.com"
                   target="_blank"
@@ -2077,12 +2125,12 @@ export default function LandingExperience() {
                 </a>
               </div>
 
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-4 sm:gap-6">
                 {activeHit === 0 && (
                   <button
                     type="button"
                     onClick={toggleAtgAudio}
-                    className="flex cursor-pointer items-center gap-2.5 border-b border-[#F2EFE9]/60 pb-1 text-xs font-bold uppercase tracking-[0.22em] text-white transition-opacity hover:opacity-65"
+                    className="flex cursor-pointer items-center gap-2 border-b border-[#F2EFE9]/60 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-65 sm:gap-2.5 sm:text-xs sm:tracking-[0.22em]"
                   >
                     <span
                       aria-hidden="true"
@@ -2172,14 +2220,14 @@ export default function LandingExperience() {
           {/* Horizontal Scroll Track */}
           <div
             ref={reelTrackRef}
-            className="relative z-10 flex h-full w-max items-center gap-16 pl-[8vw] pr-0 sm:gap-24"
+            className="relative z-10 flex h-full w-max items-center gap-8 pl-5 pr-0 sm:gap-24 sm:pl-[8vw]"
           >
             {/* Opening Poster Lead-In */}
-            <div className="flex w-[70vw] shrink-0 flex-col justify-end self-end pb-14 sm:w-[34vw] sm:pb-20">
-              <span className="font-lacquer -rotate-3 text-3xl text-[#F2EFE9] sm:text-5xl">
+            <div className="flex w-[76vw] shrink-0 flex-col justify-end self-end pb-12 sm:w-[34vw] sm:pb-20">
+              <span className="font-lacquer -rotate-3 text-2xl text-[#F2EFE9] sm:text-5xl">
                 This part hit different...
               </span>
-              <p className="mt-4 text-xs font-bold uppercase tracking-[0.28em] text-[#F2EFE9]/60">
+              <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#F2EFE9]/60 sm:mt-4 sm:text-xs sm:tracking-[0.28em]">
                 05 / 05 · THE COLLECTIVE
               </p>
             </div>
@@ -2208,24 +2256,24 @@ export default function LandingExperience() {
             ))}
 
             {/* Stark Full-Screen Monochrome Finale Frame */}
-            <div className="flex h-full w-[100vw] shrink-0 flex-col justify-between bg-[#F2EFE9] px-6 py-16 text-black sm:px-12 sm:py-20">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.28em] text-black/65">
+            <div className="flex h-full w-[100vw] shrink-0 flex-col justify-between bg-[#F2EFE9] px-5 py-10 text-black sm:px-12 sm:py-20">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-black/65 sm:text-xs sm:tracking-[0.28em]">
                 <span>GREENHOUSE RECORDS</span>
                 <span>MANILA, PH</span>
               </div>
 
               <div className="my-auto text-center">
-                <span className="font-lacquer inline-block -rotate-3 text-2xl text-black sm:text-4xl">
+                <span className="font-lacquer inline-block -rotate-3 text-xl text-black sm:text-4xl">
                   stay fly.
                 </span>
-                <h2 className="mt-2 text-[clamp(4.5rem,19vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.045em] text-black">
+                <h2 className="mt-2 text-[clamp(3.5rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.045em] text-black">
                   SUPAFLY
                 </h2>
               </div>
 
-              <div className="flex flex-col items-start justify-between gap-4 border-t border-black/20 pt-5 text-xs font-bold uppercase tracking-[0.24em] sm:flex-row sm:items-center">
+              <div className="flex flex-col items-start justify-between gap-3 border-t border-black/20 pt-4 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex-row sm:items-center sm:gap-4 sm:pt-5 sm:text-xs sm:tracking-[0.24em]">
                 <span>© 2027 SUPAFLY · FIVERS / GENGO</span>
-                <div className="flex flex-wrap items-center gap-7">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-7">
                   <a
                     href="mailto:booking@supafly.ph"
                     className="transition-opacity hover:opacity-55"

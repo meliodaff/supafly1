@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Semi_Condensed, Lacquer } from "next/font/google";
 import "./globals.css";
 
@@ -19,6 +19,14 @@ const lacquer = Lacquer({
 export const metadata: Metadata = {
   title: "SUPAFLY",
   description: "SUPAFLY — Greenhouse Records · FIVERS · GENGO",
+  referrer: "strict-origin-when-cross-origin",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
