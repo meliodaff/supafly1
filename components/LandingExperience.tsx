@@ -140,10 +140,20 @@ const ANSWER_THE_G_VIDEOS = [
   mediaUrl("/videos/answer the G/7.mp4"),
 ] as const;
 
+const SAKIN_KA_VIDEOS = [
+  mediaUrl("/videos/sakin ka/1.mp4"),
+  mediaUrl("/videos/sakin ka/2.mp4"),
+  mediaUrl("/videos/sakin ka/3.mp4"),
+  mediaUrl("/videos/sakin ka/4.mp4"),
+  mediaUrl("/videos/sakin ka/5.mp4"),
+  mediaUrl("/videos/sakin ka/6.mp4"),
+] as const;
+
 interface HitSong {
   index: string;
   title: string;
-  views: string;
+  streams: string;
+  subtitle?: string;
   year: string;
   video?: string;
 }
@@ -152,39 +162,40 @@ const HIT_SONGS: HitSong[] = [
   {
     index: "01",
     title: "ANSWER THE G",
-    views: "67M+ views",
+    streams: "~92.4M streams",
     year: "2024",
   },
   {
     index: "02",
     title: "SAKIN KA",
-    views: "11M+ views",
+    streams: "~74.5M streams",
+    subtitle: "Among the fastest-climbing daily tracks",
     year: "2024",
-    video: mediaUrl("/videos/5.mp4"),
   },
   {
     index: "03",
     title: "PUFF ME UP",
-    views: "40M+ views",
+    streams: "~69.8M streams",
+    subtitle: "feat. Gat Putch, Gaspari, OG CRY, Ghoti Scale & Sica",
     year: "2025",
-    video: mediaUrl("/videos/6.mp4"),
+    video: mediaUrl("/videos/puff me up/1.mp4"),
   },
   {
     index: "04",
-    title: "U LOST",
-    views: "25M+ views",
+    title: "U LOST?",
+    streams: "~58.7M streams",
     year: "2024",
-    video: mediaUrl("/videos/7.mp4"),
+    video: mediaUrl("/videos/u lostt/1.mp4"),
   },
 ];
 
 const HIT_SLOTS = [
   { kicker: "selected cuts", heading: "HIT SONGS" },
-  ...HIT_SONGS.map((song) => ({ kicker: song.views, heading: song.title })),
+  ...HIT_SONGS.map((song) => ({ kicker: song.streams, heading: song.title })),
 ];
 
-const SHUFFLE_CHARS_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const SHUFFLE_CHARS_LOWER = "abcdefghijklmnopqrstuvwxyz0123456789+";
+const SHUFFLE_CHARS_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?";
+const SHUFFLE_CHARS_LOWER = "abcdefghijklmnopqrstuvwxyz0123456789~.+";
 
 function shuffleInterpolate(
   from: string,
@@ -193,8 +204,8 @@ function shuffleInterpolate(
   alphabet: string
 ): string {
   const p = Math.min(Math.max(progress, 0), 1);
-  if (p <= 0.001) return from;
-  if (p >= 0.999) return to;
+  if (p <= 0.005) return from;
+  if (p >= 0.99) return to;
 
   const targetLen = Math.round(from.length + (to.length - from.length) * p);
   const lockedCount = Math.floor(p * targetLen);
@@ -287,16 +298,37 @@ export default function LandingExperience() {
   const hitVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const atgVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const atgAudioRef = useRef<HTMLAudioElement | null>(null);
+  const sakinKaVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const sakinKaAudioRef = useRef<HTMLAudioElement | null>(null);
+  const puffMeUpAudioRef = useRef<HTMLAudioElement | null>(null);
+  const uLostAudioRef = useRef<HTMLAudioElement | null>(null);
   const activeHitRef = useRef(0);
   const atgAudioReadyRef = useRef(false);
   const hitsActiveRef = useRef(false);
-  const atgUserMutedRef = useRef(false);
+  const hitsUserMutedRef = useRef(false);
   const atgAudioUnlockedRef = useRef(false);
+  const sakinKaAudioUnlockedRef = useRef(false);
+  const puffMeUpAudioUnlockedRef = useRef(false);
+  const uLostAudioUnlockedRef = useRef(false);
   const [activeHit, setActiveHit] = useState(0);
   const [activeAtgClip, setActiveAtgClip] = useState(0);
+  const [activeSakinKaClip, setActiveSakinKaClip] = useState(0);
   const [hitsActive, setHitsActive] = useState(false);
   const [atgAudioPlaying, setAtgAudioPlaying] = useState(false);
   const [atgNeedsClick, setAtgNeedsClick] = useState(false);
+  const [sakinKaAudioPlaying, setSakinKaAudioPlaying] = useState(false);
+  const [sakinKaNeedsClick, setSakinKaNeedsClick] = useState(false);
+  const [puffMeUpAudioPlaying, setPuffMeUpAudioPlaying] = useState(false);
+  const [puffMeUpNeedsClick, setPuffMeUpNeedsClick] = useState(false);
+  const [uLostAudioPlaying, setULostAudioPlaying] = useState(false);
+  const [uLostNeedsClick, setULostNeedsClick] = useState(false);
+  const outroAudioRef = useRef<HTMLAudioElement | null>(null);
+  const outroFadeTweenRef = useRef<gsap.core.Tween | null>(null);
+  const outroInZoneRef = useRef(false);
+  const outroUserMutedRef = useRef(false);
+  const outroAudioUnlockedRef = useRef(false);
+  const [outroPlaying, setOutroPlaying] = useState(false);
+  const [outroNeedsClick, setOutroNeedsClick] = useState(false);
 
   // Seamless auto-advancing playback across 01.mp4 -> 2.mp4 -> 3.mp4
   useEffect(() => {
@@ -391,7 +423,8 @@ export default function LandingExperience() {
     }
   };
 
-  // Play only the currently active Hit Song background video (including the 7-clip Answer the G sequence)
+  // Play only the currently active Hit Song background video
+  // (including the 7-clip Answer the G sequence and 6-clip Sakin Ka sequence)
   useEffect(() => {
     atgVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
@@ -406,9 +439,10 @@ export default function LandingExperience() {
       }
     });
 
-    hitVideoRefs.current.forEach((video, idx) => {
+    sakinKaVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
-      if (hitsActive && idx === activeHit && idx > 0) {
+      if (hitsActive && activeHit === 1 && idx === activeSakinKaClip) {
+        video.currentTime = 0;
         const playPromise = video.play();
         if (playPromise) {
           playPromise.catch(() => {});
@@ -417,43 +451,187 @@ export default function LandingExperience() {
         video.pause();
       }
     });
-  }, [activeHit, activeAtgClip, hitsActive]);
 
-  // Imperative audio sync so ScrollTrigger plays/pauses Answer the G with zero race conditions
-  const syncAtgAudio = useRef<() => void>(() => {});
+    hitVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (hitsActive && idx === activeHit && idx > 1) {
+        const playPromise = video.play();
+        if (playPromise) {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeHit, activeAtgClip, activeSakinKaClip, hitsActive]);
+
+  // Imperative audio sync so ScrollTrigger plays/pauses Answer the G & Sakin Ka with zero race conditions
+  const syncHitAudio = useRef<() => void>(() => {});
   useEffect(() => {
-    syncAtgAudio.current = () => {
-      const audio = atgAudioRef.current;
-      if (!audio) return;
-      const shouldPlay =
+    syncHitAudio.current = () => {
+      const syncTrack = (
+        audio: HTMLAudioElement | null,
+        shouldPlay: boolean,
+        unlockedRef: React.MutableRefObject<boolean>,
+        setNeedsClick: React.Dispatch<React.SetStateAction<boolean>>
+      ) => {
+        if (!audio) return;
+        if (shouldPlay) {
+          audio.muted = false;
+          audio.volume = 1;
+          if (audio.paused) {
+            const playPromise = audio.play();
+            if (playPromise) {
+              playPromise
+                .then(() => {
+                  unlockedRef.current = true;
+                  setNeedsClick(false);
+                })
+                .catch(() => {
+                  setNeedsClick(true);
+                });
+            }
+          }
+        } else if (!audio.paused) {
+          audio.pause();
+        }
+      };
+
+      const shouldPlayAtg =
         hitsActiveRef.current &&
         atgAudioReadyRef.current &&
         activeHitRef.current === 0 &&
-        !atgUserMutedRef.current;
+        !hitsUserMutedRef.current;
 
-      if (shouldPlay) {
-        audio.muted = false;
-        audio.volume = 1;
-        if (audio.paused) {
-          const playPromise = audio.play();
-          if (playPromise) {
-            playPromise
-              .then(() => {
-                atgAudioUnlockedRef.current = true;
-                setAtgNeedsClick(false);
-              })
-              .catch(() => {
-                setAtgNeedsClick(true);
-              });
-          }
-        }
-      } else if (!audio.paused) {
-        audio.pause();
-      }
+      const shouldPlaySakinKa =
+        hitsActiveRef.current &&
+        activeHitRef.current === 1 &&
+        !hitsUserMutedRef.current;
+
+      const shouldPlayPuffMeUp =
+        hitsActiveRef.current &&
+        activeHitRef.current === 2 &&
+        !hitsUserMutedRef.current;
+
+      const shouldPlayULost =
+        hitsActiveRef.current &&
+        activeHitRef.current === 3 &&
+        !hitsUserMutedRef.current;
+
+      syncTrack(
+        atgAudioRef.current,
+        shouldPlayAtg,
+        atgAudioUnlockedRef,
+        setAtgNeedsClick
+      );
+      syncTrack(
+        sakinKaAudioRef.current,
+        shouldPlaySakinKa,
+        sakinKaAudioUnlockedRef,
+        setSakinKaNeedsClick
+      );
+      syncTrack(
+        puffMeUpAudioRef.current,
+        shouldPlayPuffMeUp,
+        puffMeUpAudioUnlockedRef,
+        setPuffMeUpNeedsClick
+      );
+      syncTrack(
+        uLostAudioRef.current,
+        shouldPlayULost,
+        uLostAudioUnlockedRef,
+        setULostNeedsClick
+      );
     };
   }, []);
 
-  // Unlock unmuted HTMLAudio (both BRX and Answer the G) on the first click/tap/keypress
+  // Imperative audio sync for /outro.mp3 (fades in smoothly once horizontal scrolling starts)
+  const syncOutroAudio = useRef<() => void>(() => {});
+  useEffect(() => {
+    const fadeInOutro = (audio: HTMLAudioElement, duration = 2.0) => {
+      outroFadeTweenRef.current?.kill();
+      audio.muted = false;
+      audio.volume = 0;
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise
+          .then(() => {
+            outroAudioUnlockedRef.current = true;
+            setOutroNeedsClick(false);
+            if (!outroInZoneRef.current || outroUserMutedRef.current) {
+              audio.pause();
+              audio.volume = 0;
+              return;
+            }
+            outroFadeTweenRef.current = gsap.to(audio, {
+              volume: 1,
+              duration,
+              ease: "power2.out",
+            });
+          })
+          .catch(() => {
+            setOutroNeedsClick(true);
+          });
+      }
+    };
+
+    syncOutroAudio.current = () => {
+      const audio = outroAudioRef.current;
+      if (!audio) return;
+      const shouldPlay = outroInZoneRef.current && !outroUserMutedRef.current;
+
+      if (shouldPlay) {
+        if (audio.paused) {
+          fadeInOutro(audio, 2.0);
+        }
+      } else {
+        outroFadeTweenRef.current?.kill();
+        outroFadeTweenRef.current = null;
+        if (!audio.paused) {
+          audio.pause();
+        }
+        audio.volume = 0;
+      }
+    };
+
+    return () => {
+      outroFadeTweenRef.current?.kill();
+      outroFadeTweenRef.current = null;
+    };
+  }, []);
+
+  const toggleOutroAudio = () => {
+    const audio = outroAudioRef.current;
+    if (!audio) return;
+    if (outroPlaying) {
+      outroUserMutedRef.current = true;
+      outroFadeTweenRef.current?.kill();
+      outroFadeTweenRef.current = null;
+      audio.pause();
+      audio.volume = 0;
+    } else {
+      outroUserMutedRef.current = false;
+      setOutroNeedsClick(false);
+      outroFadeTweenRef.current?.kill();
+      audio.muted = false;
+      audio.volume = 0;
+      audio
+        .play()
+        .then(() => {
+          outroAudioUnlockedRef.current = true;
+          outroFadeTweenRef.current = gsap.to(audio, {
+            volume: 1,
+            duration: 0.7,
+            ease: "power2.out",
+          });
+        })
+        .catch(() => {
+          setOutroNeedsClick(true);
+        });
+    }
+  };
+
+  // Unlock unmuted HTMLAudio (BRX, all 4 Hit Songs, and Outro) on the first click/tap/keypress
   // anywhere on the page using volume=0 unmuted priming so later scroll triggers auto-play with sound
   useEffect(() => {
     const primeAudio = (
@@ -461,11 +639,17 @@ export default function LandingExperience() {
       unlockedRef: React.MutableRefObject<boolean>,
       shouldPlayNow: () => boolean,
       isMuted: () => boolean,
-      onNeedsClickClear: () => void
+      onNeedsClickClear: () => void,
+      onFadeIn?: (el: HTMLAudioElement) => void
     ) => {
       if (!audio || isMuted()) return;
 
       if (shouldPlayNow()) {
+        if (!audio.paused) return;
+        if (onFadeIn) {
+          onFadeIn(audio);
+          return;
+        }
         audio.muted = false;
         audio.volume = 1;
         audio
@@ -487,15 +671,24 @@ export default function LandingExperience() {
         .then(() => {
           unlockedRef.current = true;
           if (shouldPlayNow() && !isMuted()) {
-            audio.volume = 1;
+            if (onFadeIn) {
+              outroFadeTweenRef.current?.kill();
+              outroFadeTweenRef.current = gsap.to(audio, {
+                volume: 1,
+                duration: 2.0,
+                ease: "power2.out",
+              });
+            } else {
+              audio.volume = 1;
+            }
           } else {
             audio.pause();
             audio.currentTime = 0;
-            audio.volume = 1;
+            audio.volume = onFadeIn ? 0 : 1;
           }
         })
         .catch(() => {
-          audio.volume = 1;
+          audio.volume = onFadeIn ? 0 : 1;
         });
     };
 
@@ -514,8 +707,37 @@ export default function LandingExperience() {
           hitsActiveRef.current &&
           atgAudioReadyRef.current &&
           activeHitRef.current === 0,
-        () => atgUserMutedRef.current,
+        () => hitsUserMutedRef.current,
         () => setAtgNeedsClick(false)
+      );
+      primeAudio(
+        sakinKaAudioRef.current,
+        sakinKaAudioUnlockedRef,
+        () => hitsActiveRef.current && activeHitRef.current === 1,
+        () => hitsUserMutedRef.current,
+        () => setSakinKaNeedsClick(false)
+      );
+      primeAudio(
+        puffMeUpAudioRef.current,
+        puffMeUpAudioUnlockedRef,
+        () => hitsActiveRef.current && activeHitRef.current === 2,
+        () => hitsUserMutedRef.current,
+        () => setPuffMeUpNeedsClick(false)
+      );
+      primeAudio(
+        uLostAudioRef.current,
+        uLostAudioUnlockedRef,
+        () => hitsActiveRef.current && activeHitRef.current === 3,
+        () => hitsUserMutedRef.current,
+        () => setULostNeedsClick(false)
+      );
+      primeAudio(
+        outroAudioRef.current,
+        outroAudioUnlockedRef,
+        () => outroInZoneRef.current,
+        () => outroUserMutedRef.current,
+        () => setOutroNeedsClick(false),
+        () => syncOutroAudio.current()
       );
     };
 
@@ -532,24 +754,73 @@ export default function LandingExperience() {
     };
   }, []);
 
-  const toggleAtgAudio = () => {
-    const audio = atgAudioRef.current;
-    if (!audio) return;
-    if (atgAudioPlaying) {
-      atgUserMutedRef.current = true;
-      audio.pause();
+  const activeHitAudioPlaying =
+    activeHit === 0
+      ? atgAudioPlaying
+      : activeHit === 1
+        ? sakinKaAudioPlaying
+        : activeHit === 2
+          ? puffMeUpAudioPlaying
+          : activeHit === 3
+            ? uLostAudioPlaying
+            : false;
+  const activeHitNeedsClick =
+    activeHit === 0
+      ? atgNeedsClick
+      : activeHit === 1
+        ? sakinKaNeedsClick
+        : activeHit === 2
+          ? puffMeUpNeedsClick
+          : activeHit === 3
+            ? uLostNeedsClick
+            : false;
+
+  const toggleHitAudio = () => {
+    const audioTracks = [
+      {
+        audio: atgAudioRef.current,
+        unlockedRef: atgAudioUnlockedRef,
+        setNeedsClick: setAtgNeedsClick,
+      },
+      {
+        audio: sakinKaAudioRef.current,
+        unlockedRef: sakinKaAudioUnlockedRef,
+        setNeedsClick: setSakinKaNeedsClick,
+      },
+      {
+        audio: puffMeUpAudioRef.current,
+        unlockedRef: puffMeUpAudioUnlockedRef,
+        setNeedsClick: setPuffMeUpNeedsClick,
+      },
+      {
+        audio: uLostAudioRef.current,
+        unlockedRef: uLostAudioUnlockedRef,
+        setNeedsClick: setULostNeedsClick,
+      },
+    ];
+    const current = audioTracks[activeHit];
+    if (!current?.audio) return;
+
+    if (activeHitAudioPlaying) {
+      hitsUserMutedRef.current = true;
+      current.audio.pause();
     } else {
-      atgUserMutedRef.current = false;
-      setAtgNeedsClick(false);
-      audio.muted = false;
-      audio.volume = 1;
-      audio
+      hitsUserMutedRef.current = false;
+      current.setNeedsClick(false);
+      audioTracks.forEach((track, idx) => {
+        if (idx !== activeHit && track.audio && !track.audio.paused) {
+          track.audio.pause();
+        }
+      });
+      current.audio.muted = false;
+      current.audio.volume = 1;
+      current.audio
         .play()
         .then(() => {
-          atgAudioUnlockedRef.current = true;
+          current.unlockedRef.current = true;
         })
         .catch(() => {
-          setAtgNeedsClick(true);
+          current.setNeedsClick(true);
         });
     }
   };
@@ -581,7 +852,451 @@ export default function LandingExperience() {
     // Prevent iOS Safari / mobile browser address-bar show/hide from jarring pinned timelines
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    let cleanupHitsLock: (() => void) | null = null;
+    const cleanupLockFns: (() => void)[] = [];
+    let sharedTransitioning = false;
+
+    const attachStepScrollLock = ({
+      st,
+      labels,
+      getStepDuration,
+      arrivalTopDuration = 0.32,
+      arrivalBottomDuration = 0.32,
+      exitTopRollbackDuration = 0,
+    }: {
+      st: ScrollTrigger;
+      labels: readonly string[];
+      getStepDuration: (fromStep: number, toStep: number) => number;
+      arrivalTopDuration?: number;
+      arrivalBottomDuration?: number;
+      exitTopRollbackDuration?: number;
+    }) => {
+      let isOwnTransitioning = false;
+      let scrollTween: gsap.core.Tween | null = null;
+      let currentStep = 0;
+      let cooldownUntil = 0;
+      let lastWheelTime = 0;
+      let prevWheelAbsDelta = 0;
+      let wheelAccum = 0;
+      let wheelAccumTimer: number | null = null;
+      let settleTimer: number | null = null;
+      let touchStartY = 0;
+      let touchHandled = false;
+      let touchIgnore = false;
+
+      const getStepScrollY = (stepIdx: number): number => {
+        const clamped = Math.max(0, Math.min(labels.length - 1, stepIdx));
+        const minScroll = Math.ceil(st.start) + 2;
+        const maxScroll = Math.floor(st.end) - 2;
+        const raw = st.labelToScroll(labels[clamped]);
+        return Math.max(minScroll, Math.min(maxScroll, Math.round(raw)));
+      };
+
+      const getNearestStep = (scrollY: number): number => {
+        let nearest = 0;
+        let minDist = Infinity;
+        for (let i = 0; i < labels.length; i++) {
+          const dist = Math.abs(scrollY - getStepScrollY(i));
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = i;
+          }
+        }
+        return nearest;
+      };
+
+      const cancelScrollTween = () => {
+        if (scrollTween) {
+          scrollTween.kill();
+          scrollTween = null;
+        }
+        if (isOwnTransitioning) {
+          isOwnTransitioning = false;
+          sharedTransitioning = false;
+        }
+      };
+
+      const tweenScrollTo = (
+        targetY: number,
+        duration: number,
+        ease = "power2.inOut",
+        postCooldownMs = 145
+      ) => {
+        if (settleTimer !== null) {
+          window.clearTimeout(settleTimer);
+          settleTimer = null;
+        }
+        cancelScrollTween();
+
+        isOwnTransitioning = true;
+        sharedTransitioning = true;
+        wheelAccum = 0;
+
+        const scrollProxy = { y: window.scrollY };
+        if (Math.abs(targetY - scrollProxy.y) <= 2) {
+          window.scrollTo({
+            top: targetY,
+            behavior: "instant" as ScrollBehavior,
+          });
+          ScrollTrigger.update();
+          isOwnTransitioning = false;
+          sharedTransitioning = false;
+          cooldownUntil = performance.now() + postCooldownMs;
+          return;
+        }
+
+        scrollTween = gsap.to(scrollProxy, {
+          y: targetY,
+          duration,
+          ease,
+          overwrite: "auto",
+          onUpdate: () => {
+            window.scrollTo({
+              top: scrollProxy.y,
+              behavior: "instant" as ScrollBehavior,
+            });
+          },
+          onComplete: () => {
+            window.scrollTo({
+              top: targetY,
+              behavior: "instant" as ScrollBehavior,
+            });
+            ScrollTrigger.update();
+            scrollTween = null;
+            isOwnTransitioning = false;
+            sharedTransitioning = false;
+            cooldownUntil = performance.now() + postCooldownMs;
+          },
+        });
+      };
+
+      const lockToStep = (
+        targetStep: number,
+        duration: number,
+        ease = "power2.inOut",
+        postCooldownMs = 145
+      ) => {
+        const clamped = Math.max(0, Math.min(labels.length - 1, targetStep));
+        currentStep = clamped;
+        tweenScrollTo(getStepScrollY(clamped), duration, ease, postCooldownMs);
+      };
+
+      const stepDirection = (direction: 1 | -1) => {
+        const nextStep = currentStep + direction;
+        lockToStep(
+          nextStep,
+          getStepDuration(currentStep, nextStep),
+          "power2.inOut",
+          145
+        );
+      };
+
+      const getNormalizedDeltaY = (e: WheelEvent): number => {
+        if (e.deltaMode === 1) return e.deltaY * 32;
+        if (e.deltaMode === 2) return e.deltaY * window.innerHeight;
+        return e.deltaY;
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        if (e.ctrlKey) return;
+        const dy = getNormalizedDeltaY(e);
+        if (Math.abs(dy) < 0.5) return;
+
+        const direction: 1 | -1 = dy > 0 ? 1 : -1;
+        const now = performance.now();
+        const timeSinceLast = now - lastWheelTime;
+        const absDelta = Math.abs(dy);
+        const isInertiaTail =
+          timeSinceLast < 85 &&
+          absDelta <= prevWheelAbsDelta + 4 &&
+          absDelta < 45;
+        lastWheelTime = now;
+        prevWheelAbsDelta = absDelta;
+
+        if (isOwnTransitioning) {
+          e.preventDefault();
+          return;
+        }
+        if (sharedTransitioning) return;
+
+        const scrollY = window.scrollY;
+        const vh = window.innerHeight || 800;
+        const start = st.start;
+        const end = st.end;
+
+        // Immediate lock when entering section from above (scrolling down)
+        if (
+          direction === 1 &&
+          scrollY > start - vh * 0.92 &&
+          scrollY < start &&
+          (scrollY >= start - vh * 0.52 || scrollY + dy >= start - vh * 0.42)
+        ) {
+          e.preventDefault();
+          lockToStep(0, arrivalTopDuration, "power2.out", 130);
+          return;
+        }
+
+        // Immediate lock when re-entering section from below (scrolling up)
+        if (
+          direction === -1 &&
+          scrollY < end + vh * 0.92 &&
+          scrollY > end &&
+          (scrollY <= end + vh * 0.52 || scrollY + dy <= end + vh * 0.42)
+        ) {
+          e.preventDefault();
+          lockToStep(labels.length - 1, arrivalBottomDuration, "power2.out", 130);
+          return;
+        }
+
+        // Active section lock zone
+        if (scrollY >= start - 4 && scrollY <= end + 4) {
+          currentStep = getNearestStep(scrollY);
+
+          if (
+            now < cooldownUntil ||
+            (now < cooldownUntil + 380 && isInertiaTail)
+          ) {
+            e.preventDefault();
+            return;
+          }
+
+          // Release cleanly at the boundaries so user is never trapped
+          if (currentStep === 0 && direction === -1) {
+            if (exitTopRollbackDuration > 0 && scrollY > start + 12) {
+              e.preventDefault();
+              tweenScrollTo(
+                Math.floor(start) - 4,
+                exitTopRollbackDuration,
+                "power2.inOut",
+                110
+              );
+            }
+            return;
+          }
+          if (currentStep === labels.length - 1 && direction === 1) {
+            return;
+          }
+
+          e.preventDefault();
+
+          if ((wheelAccum > 0 && dy < 0) || (wheelAccum < 0 && dy > 0)) {
+            wheelAccum = 0;
+          }
+          wheelAccum += dy;
+          if (wheelAccumTimer !== null) {
+            window.clearTimeout(wheelAccumTimer);
+          }
+          wheelAccumTimer = window.setTimeout(() => {
+            wheelAccum = 0;
+            wheelAccumTimer = null;
+          }, 120);
+
+          if (Math.abs(wheelAccum) >= 12) {
+            stepDirection(direction);
+          }
+        }
+      };
+
+      const onTouchStart = (e: TouchEvent) => {
+        const target = e.target as HTMLElement | null;
+        touchIgnore = Boolean(target?.closest("a, button"));
+        touchHandled = false;
+        if (e.touches.length > 0) {
+          touchStartY = e.touches[0].clientY;
+        }
+      };
+
+      const onTouchMove = (e: TouchEvent) => {
+        if (touchIgnore || e.touches.length === 0) return;
+
+        if (isOwnTransitioning) {
+          e.preventDefault();
+          return;
+        }
+        if (sharedTransitioning) return;
+
+        const dy = touchStartY - e.touches[0].clientY;
+        if (Math.abs(dy) < 6) return;
+        const direction: 1 | -1 = dy > 0 ? 1 : -1;
+
+        const scrollY = window.scrollY;
+        const vh = window.innerHeight || 800;
+        const start = st.start;
+        const end = st.end;
+
+        if (
+          direction === 1 &&
+          scrollY > start - vh * 0.92 &&
+          scrollY < start &&
+          scrollY >= start - vh * 0.52
+        ) {
+          e.preventDefault();
+          if (!touchHandled && Math.abs(dy) >= 22) {
+            touchHandled = true;
+            lockToStep(0, arrivalTopDuration, "power2.out", 130);
+          }
+          return;
+        }
+
+        if (
+          direction === -1 &&
+          scrollY < end + vh * 0.92 &&
+          scrollY > end &&
+          scrollY <= end + vh * 0.52
+        ) {
+          e.preventDefault();
+          if (!touchHandled && Math.abs(dy) >= 22) {
+            touchHandled = true;
+            lockToStep(labels.length - 1, arrivalBottomDuration, "power2.out", 130);
+          }
+          return;
+        }
+
+        if (scrollY >= start - 4 && scrollY <= end + 4) {
+          currentStep = getNearestStep(scrollY);
+
+          if (currentStep === 0 && direction === -1) {
+            if (exitTopRollbackDuration > 0 && scrollY > start + 12) {
+              e.preventDefault();
+              if (
+                !touchHandled &&
+                performance.now() >= cooldownUntil &&
+                Math.abs(dy) >= 24
+              ) {
+                touchHandled = true;
+                tweenScrollTo(
+                  Math.floor(start) - 4,
+                  exitTopRollbackDuration,
+                  "power2.inOut",
+                  110
+                );
+              }
+            }
+            return;
+          }
+          if (currentStep === labels.length - 1 && direction === 1) {
+            return;
+          }
+
+          e.preventDefault();
+          if (
+            !touchHandled &&
+            performance.now() >= cooldownUntil &&
+            Math.abs(dy) >= 24
+          ) {
+            touchHandled = true;
+            stepDirection(direction);
+          }
+        }
+      };
+
+      const onTouchEnd = () => {
+        touchHandled = false;
+        touchIgnore = false;
+      };
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+
+        let direction: 1 | -1 | 0 = 0;
+        if (
+          e.key === "ArrowDown" ||
+          e.key === "PageDown" ||
+          (e.key === " " && !e.shiftKey)
+        ) {
+          direction = 1;
+        } else if (
+          e.key === "ArrowUp" ||
+          e.key === "PageUp" ||
+          (e.key === " " && e.shiftKey)
+        ) {
+          direction = -1;
+        }
+        if (direction === 0) return;
+
+        const scrollY = window.scrollY;
+        if (scrollY < st.start - 4 || scrollY > st.end + 4) return;
+
+        if (isOwnTransitioning) {
+          e.preventDefault();
+          return;
+        }
+        if (sharedTransitioning) return;
+
+        currentStep = getNearestStep(scrollY);
+        if (currentStep === 0 && direction === -1) {
+          if (exitTopRollbackDuration > 0 && scrollY > st.start + 12) {
+            e.preventDefault();
+            tweenScrollTo(
+              Math.floor(st.start) - 4,
+              exitTopRollbackDuration,
+              "power2.inOut",
+              110
+            );
+          }
+          return;
+        }
+        if (currentStep === labels.length - 1 && direction === 1) {
+          return;
+        }
+
+        e.preventDefault();
+        stepDirection(direction);
+      };
+
+      // Fallback settle snap if user drags the scrollbar manually and releases mid-transition
+      const onScrollSettle = () => {
+        if (sharedTransitioning) return;
+        if (settleTimer !== null) {
+          window.clearTimeout(settleTimer);
+          settleTimer = null;
+        }
+        const scrollY = window.scrollY;
+        if (scrollY < st.start + 8 || scrollY > st.end - 8) return;
+        settleTimer = window.setTimeout(() => {
+          settleTimer = null;
+          if (sharedTransitioning) return;
+          const y = window.scrollY;
+          if (y < st.start + 8 || y > st.end - 8) return;
+          const nearest = getNearestStep(y);
+          if (Math.abs(y - getStepScrollY(nearest)) > 10) {
+            lockToStep(nearest, 0.36, "power2.out", 100);
+          }
+        }, 220);
+      };
+
+      const onHashChange = () => cancelScrollTween();
+
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("scroll", onScrollSettle, { passive: true });
+      window.addEventListener("hashchange", onHashChange);
+
+      cleanupLockFns.push(() => {
+        cancelScrollTween();
+        if (wheelAccumTimer !== null) window.clearTimeout(wheelAccumTimer);
+        if (settleTimer !== null) window.clearTimeout(settleTimer);
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchcancel", onTouchEnd);
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("scroll", onScrollSettle);
+        window.removeEventListener("hashchange", onHashChange);
+      });
+    };
 
     const ctx = gsap.context(() => {
       // Global scroll progress hairline
@@ -904,14 +1619,14 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=860%",
+            end: "+=680%",
             pin: true,
-            scrub: 1.8,
+            scrub: 1.4,
             invalidateOnRefresh: true,
             snap: {
               snapTo: "labelsDirectional",
-              duration: { min: 1.35, max: 2.65 },
-              delay: 0.26,
+              duration: { min: 1.0, max: 2.1 },
+              delay: 0.16,
               ease: "sine.inOut",
             },
           },
@@ -1132,18 +1847,19 @@ export default function LandingExperience() {
             },
             4.44
           )
-          // Stage 4A (5.45 -> 6.05): Hairlines draw & album titles rise, then lock on the 3 side-by-side covers
+          // Stage 4 (5.35 -> 8.1): Hairlines draw, album titles rise, and songs cascade
+          // immediately below each cover in one continuous lock directly after the last album cover
           .fromTo(
             ".trio-divider",
             { scaleX: 0 },
             {
               scaleX: 1,
               transformOrigin: "left center",
-              stagger: 0.1,
-              duration: 0.5,
+              stagger: 0.09,
+              duration: 0.45,
               ease: "power2.out",
             },
-            5.45
+            5.35
           )
           .fromTo(
             ".trio-heading",
@@ -1151,16 +1867,14 @@ export default function LandingExperience() {
             {
               y: 0,
               opacity: 1,
-              stagger: 0.1,
-              duration: 0.5,
+              stagger: 0.09,
+              duration: 0.45,
               ease: "power3.out",
             },
-            5.5
-          )
-          // Lock point 4: 3 album covers locked side-by-side before the dramatic song reveal
-          .addLabel("albums-covers", 6.1);
+            5.4
+          );
 
-        // Stage 4B (6.3 -> 9.1): Slow, dramatic waterfall reveal of every song in each album
+        // Continuous waterfall reveal of every song in each album right after the covers settle
         [0, 1, 2].forEach((colIdx) => {
           albumTl.fromTo(
             `.trio-col-${colIdx}-track`,
@@ -1168,19 +1882,19 @@ export default function LandingExperience() {
             {
               y: 0,
               opacity: 1,
-              stagger: 0.14,
-              duration: 0.65,
+              stagger: 0.12,
+              duration: 0.55,
               ease: "sine.out",
             },
-            6.3 + colIdx * 0.22
+            5.65 + colIdx * 0.17
           );
         });
 
-        // Lock point 5: all songs across all 3 albums dramatically revealed & locked in
+        // Lock point 4: immediately locks straight from the last album cover to all songs revealed
         albumTl
-          .addLabel("albums-songs", 9.25)
-          .to({}, { duration: 0.8 }, 9.25)
-          .addLabel("albums-end", 10.05);
+          .addLabel("albums-songs", 8.1)
+          .to({}, { duration: 0.6 }, 8.1)
+          .addLabel("albums-end", 8.7);
       }
 
       /* ================================================================
@@ -1261,24 +1975,24 @@ export default function LandingExperience() {
               hitsActiveRef.current = true;
               atgAudioReadyRef.current = true;
               setHitsActive(true);
-              syncAtgAudio.current();
+              syncHitAudio.current();
             },
             onEnterBack: () => {
               hitsActiveRef.current = true;
               setHitsActive(true);
-              syncAtgAudio.current();
+              syncHitAudio.current();
             },
             onLeave: () => {
               hitsActiveRef.current = false;
               atgAudioReadyRef.current = false;
               setHitsActive(false);
-              syncAtgAudio.current();
+              syncHitAudio.current();
             },
             onLeaveBack: () => {
               hitsActiveRef.current = false;
               atgAudioReadyRef.current = false;
               setHitsActive(false);
-              syncAtgAudio.current();
+              syncHitAudio.current();
             },
             onUpdate: (self) => {
               const p = self.progress;
@@ -1292,7 +2006,7 @@ export default function LandingExperience() {
               if (atgAudioReadyRef.current !== inAtgAudio) {
                 atgAudioReadyRef.current = inAtgAudio;
               }
-              syncAtgAudio.current();
+              syncHitAudio.current();
             },
           },
         });
@@ -1388,6 +2102,12 @@ export default function LandingExperience() {
             { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" },
             1.05
           )
+          .fromTo(
+            ".hits-subline",
+            { y: 10, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" },
+            1.15
+          )
           // Lock point for Hit 01 ("ANSWER THE G") — full MV + left-docked title settled
           .addLabel("hit-0", 1.7);
 
@@ -1429,406 +2149,26 @@ export default function LandingExperience() {
             .addLabel(`hit-${songIdx}`, t + 1.0);
         });
 
+        // Tiny tail hold so hitsTl.duration() extends past the final headingSeg tween
+        // (guarantees hit-3 settles at exact seg=4.0 -> "U LOST?" with zero trailing scramble)
+        hitsTl.to({}, { duration: 0.08 }, 4.85);
+
         // Immediate step-locked scroll controller for Hit Songs:
         // Captures arrival immediately once the section enters the viewport and steps
         // cleanly between hits with zero snap delay & snappier transitions.
-        const hitsSt = hitsTl.scrollTrigger;
-        if (hitsSt) {
-          const HIT_STEP_LABELS = [
-            "hits-intro",
-            "hit-0",
-            "hit-1",
-            "hit-2",
-            "hit-3",
-          ] as const;
-
-          let isTransitioning = false;
-          let hitsScrollTween: gsap.core.Tween | null = null;
-          let currentStep = 0;
-          let cooldownUntil = 0;
-          let lastWheelTime = 0;
-          let prevWheelAbsDelta = 0;
-          let wheelAccum = 0;
-          let wheelAccumTimer: number | null = null;
-          let settleTimer: number | null = null;
-          let touchStartY = 0;
-          let touchHandled = false;
-          let touchIgnore = false;
-
-          const getStepScrollY = (stepIdx: number): number => {
-            const clamped = Math.max(
-              0,
-              Math.min(HIT_STEP_LABELS.length - 1, stepIdx)
-            );
-            const minScroll = Math.ceil(hitsSt.start) + 2;
-            const maxScroll = Math.floor(hitsSt.end) - 2;
-            if (clamped === 0) return minScroll;
-            if (clamped === HIT_STEP_LABELS.length - 1) return maxScroll;
-            const raw = hitsSt.labelToScroll(HIT_STEP_LABELS[clamped]);
-            return Math.max(minScroll, Math.min(maxScroll, Math.round(raw)));
-          };
-
-          const getNearestStep = (scrollY: number): number => {
-            let nearest = 0;
-            let minDist = Infinity;
-            for (let i = 0; i < HIT_STEP_LABELS.length; i++) {
-              const dist = Math.abs(scrollY - getStepScrollY(i));
-              if (dist < minDist) {
-                minDist = dist;
-                nearest = i;
-              }
-            }
-            return nearest;
-          };
-
-          const cancelHitsScrollTween = () => {
-            if (hitsScrollTween) {
-              hitsScrollTween.kill();
-              hitsScrollTween = null;
-            }
-            isTransitioning = false;
-          };
-
-          const lockToStep = (
-            targetStep: number,
-            duration: number,
-            ease = "power2.inOut",
-            postCooldownMs = 150
-          ) => {
-            const clamped = Math.max(
-              0,
-              Math.min(HIT_STEP_LABELS.length - 1, targetStep)
-            );
-            const targetY = getStepScrollY(clamped);
-
-            if (settleTimer !== null) {
-              window.clearTimeout(settleTimer);
-              settleTimer = null;
-            }
-            cancelHitsScrollTween();
-
-            isTransitioning = true;
-            currentStep = clamped;
-            wheelAccum = 0;
-
-            const scrollProxy = { y: window.scrollY };
-            if (Math.abs(targetY - scrollProxy.y) <= 2) {
-              window.scrollTo({
-                top: targetY,
-                behavior: "instant" as ScrollBehavior,
-              });
-              ScrollTrigger.update();
-              isTransitioning = false;
-              cooldownUntil = performance.now() + postCooldownMs;
-              return;
-            }
-
-            hitsScrollTween = gsap.to(scrollProxy, {
-              y: targetY,
-              duration,
-              ease,
-              overwrite: "auto",
-              onUpdate: () => {
-                window.scrollTo({
-                  top: scrollProxy.y,
-                  behavior: "instant" as ScrollBehavior,
-                });
-              },
-              onComplete: () => {
-                window.scrollTo({
-                  top: targetY,
-                  behavior: "instant" as ScrollBehavior,
-                });
-                ScrollTrigger.update();
-                hitsScrollTween = null;
-                isTransitioning = false;
-                cooldownUntil = performance.now() + postCooldownMs;
-              },
-            });
-          };
-
-          const stepDirection = (direction: 1 | -1) => {
-            const nextStep = currentStep + direction;
-            const isIntroTransition =
-              (currentStep === 0 && nextStep === 1) ||
-              (currentStep === 1 && nextStep === 0);
-            lockToStep(
-              nextStep,
-              isIntroTransition ? 0.82 : 0.6,
-              "power2.inOut",
-              145
-            );
-          };
-
-          const getNormalizedDeltaY = (e: WheelEvent): number => {
-            if (e.deltaMode === 1) return e.deltaY * 32;
-            if (e.deltaMode === 2) return e.deltaY * window.innerHeight;
-            return e.deltaY;
-          };
-
-          const onWheel = (e: WheelEvent) => {
-            if (e.ctrlKey) return;
-            const dy = getNormalizedDeltaY(e);
-            if (Math.abs(dy) < 0.5) return;
-
-            const direction: 1 | -1 = dy > 0 ? 1 : -1;
-            const now = performance.now();
-            const timeSinceLast = now - lastWheelTime;
-            const absDelta = Math.abs(dy);
-            const isInertiaTail =
-              timeSinceLast < 85 &&
-              absDelta <= prevWheelAbsDelta + 4 &&
-              absDelta < 45;
-            lastWheelTime = now;
-            prevWheelAbsDelta = absDelta;
-
-            if (isTransitioning) {
-              e.preventDefault();
-              return;
-            }
-
-            const scrollY = window.scrollY;
-            const vh = window.innerHeight || 800;
-            const start = hitsSt.start;
-            const end = hitsSt.end;
-
-            // Immediate lock when entering Hit Songs from Albums (scrolling down)
-            if (
-              direction === 1 &&
-              scrollY > start - vh * 0.92 &&
-              scrollY < start &&
-              (scrollY >= start - vh * 0.52 || scrollY + dy >= start - vh * 0.42)
-            ) {
-              e.preventDefault();
-              lockToStep(0, 0.32, "power2.out", 130);
-              return;
-            }
-
-            // Immediate lock when re-entering Hit Songs from Collective (scrolling up)
-            if (
-              direction === -1 &&
-              scrollY < end + vh * 0.92 &&
-              scrollY > end &&
-              (scrollY <= end + vh * 0.52 || scrollY + dy <= end + vh * 0.42)
-            ) {
-              e.preventDefault();
-              lockToStep(HIT_STEP_LABELS.length - 1, 0.32, "power2.out", 130);
-              return;
-            }
-
-            // Active Hit Songs lock zone
-            if (scrollY >= start - 4 && scrollY <= end + 4) {
-              currentStep = getNearestStep(scrollY);
-
-              if (
-                now < cooldownUntil ||
-                (now < cooldownUntil + 380 && isInertiaTail)
-              ) {
-                e.preventDefault();
-                return;
-              }
-
-              // Release cleanly at the boundaries so user is never trapped
-              if (currentStep === 0 && direction === -1) return;
-              if (
-                currentStep === HIT_STEP_LABELS.length - 1 &&
-                direction === 1
-              ) {
-                return;
-              }
-
-              e.preventDefault();
-
-              if ((wheelAccum > 0 && dy < 0) || (wheelAccum < 0 && dy > 0)) {
-                wheelAccum = 0;
-              }
-              wheelAccum += dy;
-              if (wheelAccumTimer !== null) {
-                window.clearTimeout(wheelAccumTimer);
-              }
-              wheelAccumTimer = window.setTimeout(() => {
-                wheelAccum = 0;
-                wheelAccumTimer = null;
-              }, 120);
-
-              if (Math.abs(wheelAccum) >= 12) {
-                stepDirection(direction);
-              }
-            }
-          };
-
-          const onTouchStart = (e: TouchEvent) => {
-            const target = e.target as HTMLElement | null;
-            touchIgnore = Boolean(target?.closest("a, button"));
-            touchHandled = false;
-            if (e.touches.length > 0) {
-              touchStartY = e.touches[0].clientY;
-            }
-          };
-
-          const onTouchMove = (e: TouchEvent) => {
-            if (touchIgnore || e.touches.length === 0) return;
-
-            if (isTransitioning) {
-              e.preventDefault();
-              return;
-            }
-
-            const dy = touchStartY - e.touches[0].clientY;
-            if (Math.abs(dy) < 6) return;
-            const direction: 1 | -1 = dy > 0 ? 1 : -1;
-
-            const scrollY = window.scrollY;
-            const vh = window.innerHeight || 800;
-            const start = hitsSt.start;
-            const end = hitsSt.end;
-
-            if (
-              direction === 1 &&
-              scrollY > start - vh * 0.92 &&
-              scrollY < start &&
-              scrollY >= start - vh * 0.52
-            ) {
-              e.preventDefault();
-              if (!touchHandled && Math.abs(dy) >= 22) {
-                touchHandled = true;
-                lockToStep(0, 0.32, "power2.out", 130);
-              }
-              return;
-            }
-
-            if (
-              direction === -1 &&
-              scrollY < end + vh * 0.92 &&
-              scrollY > end &&
-              scrollY <= end + vh * 0.52
-            ) {
-              e.preventDefault();
-              if (!touchHandled && Math.abs(dy) >= 22) {
-                touchHandled = true;
-                lockToStep(HIT_STEP_LABELS.length - 1, 0.32, "power2.out", 130);
-              }
-              return;
-            }
-
-            if (scrollY >= start - 4 && scrollY <= end + 4) {
-              currentStep = getNearestStep(scrollY);
-
-              if (currentStep === 0 && direction === -1) return;
-              if (
-                currentStep === HIT_STEP_LABELS.length - 1 &&
-                direction === 1
-              ) {
-                return;
-              }
-
-              e.preventDefault();
-              if (
-                !touchHandled &&
-                performance.now() >= cooldownUntil &&
-                Math.abs(dy) >= 24
-              ) {
-                touchHandled = true;
-                stepDirection(direction);
-              }
-            }
-          };
-
-          const onTouchEnd = () => {
-            touchHandled = false;
-            touchIgnore = false;
-          };
-
-          const onKeyDown = (e: KeyboardEvent) => {
-            const target = e.target as HTMLElement | null;
-            if (
-              target &&
-              (target.tagName === "INPUT" ||
-                target.tagName === "TEXTAREA" ||
-                target.isContentEditable)
-            ) {
-              return;
-            }
-
-            let direction: 1 | -1 | 0 = 0;
-            if (
-              e.key === "ArrowDown" ||
-              e.key === "PageDown" ||
-              (e.key === " " && !e.shiftKey)
-            ) {
-              direction = 1;
-            } else if (
-              e.key === "ArrowUp" ||
-              e.key === "PageUp" ||
-              (e.key === " " && e.shiftKey)
-            ) {
-              direction = -1;
-            }
-            if (direction === 0) return;
-
-            const scrollY = window.scrollY;
-            if (scrollY < hitsSt.start - 4 || scrollY > hitsSt.end + 4) return;
-
-            if (isTransitioning) {
-              e.preventDefault();
-              return;
-            }
-
-            currentStep = getNearestStep(scrollY);
-            if (currentStep === 0 && direction === -1) return;
-            if (currentStep === HIT_STEP_LABELS.length - 1 && direction === 1) {
-              return;
-            }
-
-            e.preventDefault();
-            stepDirection(direction);
-          };
-
-          // Fallback settle snap if user drags the scrollbar manually and releases mid-transition
-          const onScrollSettle = () => {
-            if (isTransitioning) return;
-            if (settleTimer !== null) {
-              window.clearTimeout(settleTimer);
-              settleTimer = null;
-            }
-            const scrollY = window.scrollY;
-            if (scrollY < hitsSt.start + 8 || scrollY > hitsSt.end - 8) return;
-            settleTimer = window.setTimeout(() => {
-              settleTimer = null;
-              if (isTransitioning) return;
-              const y = window.scrollY;
-              if (y < hitsSt.start + 8 || y > hitsSt.end - 8) return;
-              const nearest = getNearestStep(y);
-              if (Math.abs(y - getStepScrollY(nearest)) > 10) {
-                lockToStep(nearest, 0.36, "power2.out", 100);
-              }
-            }, 220);
-          };
-
-          const onHashChange = () => cancelHitsScrollTween();
-
-          window.addEventListener("wheel", onWheel, { passive: false });
-          window.addEventListener("touchstart", onTouchStart, { passive: true });
-          window.addEventListener("touchmove", onTouchMove, { passive: false });
-          window.addEventListener("touchend", onTouchEnd, { passive: true });
-          window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-          window.addEventListener("keydown", onKeyDown);
-          window.addEventListener("scroll", onScrollSettle, { passive: true });
-          window.addEventListener("hashchange", onHashChange);
-
-          cleanupHitsLock = () => {
-            cancelHitsScrollTween();
-            if (wheelAccumTimer !== null) window.clearTimeout(wheelAccumTimer);
-            if (settleTimer !== null) window.clearTimeout(settleTimer);
-            window.removeEventListener("wheel", onWheel);
-            window.removeEventListener("touchstart", onTouchStart);
-            window.removeEventListener("touchmove", onTouchMove);
-            window.removeEventListener("touchend", onTouchEnd);
-            window.removeEventListener("touchcancel", onTouchEnd);
-            window.removeEventListener("keydown", onKeyDown);
-            window.removeEventListener("scroll", onScrollSettle);
-            window.removeEventListener("hashchange", onHashChange);
-          };
+        if (hitsTl.scrollTrigger) {
+          attachStepScrollLock({
+            st: hitsTl.scrollTrigger,
+            labels: ["hits-intro", "hit-0", "hit-1", "hit-2", "hit-3"],
+            arrivalTopDuration: 0.32,
+            arrivalBottomDuration: 0.32,
+            getStepDuration: (fromStep, toStep) => {
+              const isIntroTransition =
+                (fromStep === 0 && toStep === 1) ||
+                (fromStep === 1 && toStep === 0);
+              return isIntroTransition ? 0.82 : 0.6;
+            },
+          });
         }
       }
 
@@ -1852,6 +2192,18 @@ export default function LandingExperience() {
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
+            onEnter: () => {
+              outroInZoneRef.current = true;
+              syncOutroAudio.current();
+            },
+            onEnterBack: () => {
+              outroInZoneRef.current = true;
+              syncOutroAudio.current();
+            },
+            onLeaveBack: () => {
+              outroInZoneRef.current = false;
+              syncOutroAudio.current();
+            },
           },
         });
 
@@ -1896,7 +2248,7 @@ export default function LandingExperience() {
     }, root);
 
     return () => {
-      cleanupHitsLock?.();
+      cleanupLockFns.forEach((fn) => fn());
       ctx.revert();
     };
   }, []);
@@ -2410,7 +2762,7 @@ export default function LandingExperience() {
         {/* ================================================================
             SECTION 04 — HIT SONGS (MORPHING VIEWS & TITLES + CINEMA CURTAINS)
             "selected cuts" -> views · "HIT SONGS" -> song title
-            01 Answer the G (videos/answer the G/1..7.mp4) · 02 Sakin Ka · 03 Puff Me Up · 04 U Lost
+            01 Answer the G (videos/answer the G/1..7.mp4) · 02 Sakin Ka (videos/sakin ka/1..6.mp4) · 03 Puff Me Up · 04 U Lost
         ================================================================ */}
         <section
           id="hits"
@@ -2428,6 +2780,45 @@ export default function LandingExperience() {
               setAtgNeedsClick(false);
             }}
             onPause={() => setAtgAudioPlaying(false)}
+          />
+
+          {/* Sakin Ka audio track — starts playing when Hit 02 appears */}
+          <audio
+            ref={sakinKaAudioRef}
+            src={mediaUrl("/videos/sakin ka/audio.mp3")}
+            loop
+            preload="auto"
+            onPlay={() => {
+              setSakinKaAudioPlaying(true);
+              setSakinKaNeedsClick(false);
+            }}
+            onPause={() => setSakinKaAudioPlaying(false)}
+          />
+
+          {/* Puff Me Up audio track — starts playing when Hit 03 appears */}
+          <audio
+            ref={puffMeUpAudioRef}
+            src={mediaUrl("/videos/puff me up/audio.mp3")}
+            loop
+            preload="auto"
+            onPlay={() => {
+              setPuffMeUpAudioPlaying(true);
+              setPuffMeUpNeedsClick(false);
+            }}
+            onPause={() => setPuffMeUpAudioPlaying(false)}
+          />
+
+          {/* U lost? audio track — starts playing when Hit 04 appears */}
+          <audio
+            ref={uLostAudioRef}
+            src={mediaUrl("/videos/u lostt/audio.mp3")}
+            loop
+            preload="auto"
+            onPlay={() => {
+              setULostAudioPlaying(true);
+              setULostNeedsClick(false);
+            }}
+            onPause={() => setULostAudioPlaying(false)}
           />
 
           {/* Layer 1: 4 Stacked Full-Bleed Monochrome Video Curtains */}
@@ -2460,6 +2851,29 @@ export default function LandingExperience() {
                     }`}
                   />
                 ))
+              ) : idx === 1 ? (
+                SAKIN_KA_VIDEOS.map((src, clipIdx) => (
+                  <video
+                    key={src}
+                    ref={(el) => {
+                      sakinKaVideoRefs.current[clipIdx] = el;
+                    }}
+                    src={src}
+                    muted
+                    playsInline
+                    preload={clipIdx === 0 ? "auto" : "metadata"}
+                    onEnded={() => {
+                      if (hitsActive && activeHit === 1 && clipIdx === activeSakinKaClip) {
+                        setActiveSakinKaClip(
+                          (prev) => (prev + 1) % SAKIN_KA_VIDEOS.length
+                        );
+                      }
+                    }}
+                    className={`absolute inset-0 h-full w-full object-cover grayscale contrast-[1.14] transition-opacity duration-300 ${
+                      clipIdx === activeSakinKaClip ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                ))
               ) : (
                 <video
                   ref={(el) => {
@@ -2486,20 +2900,25 @@ export default function LandingExperience() {
             </div>
 
             {/* Shuffling Text Stage (starts centered -> shuffles -> glides left & shrinks to highlight MV) */}
-            <div className="hits-stage-box my-auto flex w-full flex-col items-start will-change-transform">
-              {/* Top Line: shuffles "selected cuts" -> "67M+ views" -> "11M+ views" -> "40M+ views" -> "25M+ views" */}
+            <div className="hits-stage-box relative my-auto flex w-full flex-col items-start will-change-transform">
+              {/* Top Line: shuffles "selected cuts" -> "~92.4M streams" -> "~74.5M streams" -> "~69.8M streams" -> "~58.7M streams" */}
               <div className="hits-kicker-slot relative h-9 w-full will-change-transform sm:h-14">
                 <span className="hits-kicker-text font-lacquer absolute inset-y-0 left-0 flex w-fit items-center -rotate-1 whitespace-nowrap text-lg text-[#F2EFE9]/95 sm:text-3xl">
                   {HIT_SLOTS[0].kicker}
                 </span>
               </div>
 
-              {/* Main Line: shuffles "HIT SONGS" -> "ANSWER THE G" -> "SAKIN KA" -> "PUFF ME UP" -> "U LOST" */}
+              {/* Main Line: shuffles "HIT SONGS" -> "ANSWER THE G" -> "SAKIN KA" -> "PUFF ME UP" -> "U LOST?" */}
               <div className="hits-heading-slot relative mt-1 h-[clamp(3rem,13vw,13.5rem)] w-full will-change-transform">
                 <h2 className="hits-heading-text absolute inset-y-0 left-0 flex w-fit items-center whitespace-nowrap text-[clamp(2.1rem,11.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-white">
                   {HIT_SLOTS[0].heading}
                 </h2>
               </div>
+
+              {/* Optional feat / track note directly under the docked heading */}
+              <p className="hits-subline pointer-events-none absolute top-[4.65rem] left-0 max-w-2xl text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F2EFE9]/75 opacity-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:top-[calc(4.25rem+clamp(1.1rem,4vw,4.3rem))] sm:text-xs sm:tracking-[0.2em]">
+                {HIT_SONGS[activeHit]?.subtitle ?? ""}
+              </p>
             </div>
 
             {/* Minimal Bottom Row: Streaming Links + 4-Step Progress Ticks */}
@@ -2524,42 +2943,40 @@ export default function LandingExperience() {
               </div>
 
               <div className="flex items-center gap-4 sm:gap-6">
-                {activeHit === 0 && (
-                  <button
-                    type="button"
-                    onClick={toggleAtgAudio}
-                    className="flex cursor-pointer items-center gap-2 border-b border-[#F2EFE9]/60 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-65 sm:gap-2.5 sm:text-xs sm:tracking-[0.22em]"
+                <button
+                  type="button"
+                  onClick={toggleHitAudio}
+                  className="flex cursor-pointer items-center gap-2 border-b border-[#F2EFE9]/60 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-opacity hover:opacity-65 sm:gap-2.5 sm:text-xs sm:tracking-[0.22em]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-3.5 items-end gap-[2px]"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-3.5 items-end gap-[2px]"
-                    >
-                      {[0, 0.2, 0.35].map((delay, i) => (
-                        <span
-                          key={i}
-                          style={{
-                            animationDelay: `${delay}s`,
-                            animationPlayState: atgAudioPlaying
-                              ? "running"
-                              : "paused",
-                          }}
-                          className={`w-[2px] bg-white ${
-                            atgAudioPlaying
-                              ? "animate-eq h-full opacity-100"
-                              : "h-1 opacity-40"
-                          }`}
-                        />
-                      ))}
-                    </span>
-                    <span>
-                      {atgAudioPlaying
-                        ? "Mute"
-                        : atgNeedsClick
-                          ? "Tap For Audio ▶"
-                          : "Play Audio ▶"}
-                    </span>
-                  </button>
-                )}
+                    {[0, 0.2, 0.35].map((delay, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          animationDelay: `${delay}s`,
+                          animationPlayState: activeHitAudioPlaying
+                            ? "running"
+                            : "paused",
+                        }}
+                        className={`w-[2px] bg-white ${
+                          activeHitAudioPlaying
+                            ? "animate-eq h-full opacity-100"
+                            : "h-1 opacity-40"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                  <span>
+                    {activeHitAudioPlaying
+                      ? "Mute"
+                      : activeHitNeedsClick
+                        ? "Tap For Audio ▶"
+                        : "Play Audio ▶"}
+                  </span>
+                </button>
 
                 <div
                   aria-hidden="true"
@@ -2588,11 +3005,16 @@ export default function LandingExperience() {
                 className="flex flex-col items-center py-12 text-center"
               >
                 <span className="font-lacquer text-xl text-[#F2EFE9]/80">
-                  {song.views}
+                  {song.streams}
                 </span>
                 <h2 className="mt-2 text-5xl font-black uppercase tracking-[-0.04em] text-white sm:text-7xl">
                   {song.title}
                 </h2>
+                {song.subtitle && (
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F2EFE9]/70">
+                    {song.subtitle}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -2607,6 +3029,52 @@ export default function LandingExperience() {
           ref={reelSectionRef}
           className="relative h-[100svh] w-full overflow-hidden bg-[#000000]"
         >
+          {/* Outro audio track — plays after leaving Hit Songs through the Collective reel & finale */}
+          <audio
+            ref={outroAudioRef}
+            src={mediaUrl("/outro.mp3")}
+            loop
+            preload="auto"
+            onPlay={() => {
+              setOutroPlaying(true);
+              setOutroNeedsClick(false);
+            }}
+            onPause={() => setOutroPlaying(false)}
+          />
+
+          {/* Minimal floating audio toggle (auto-inverts over the off-white Finale frame) */}
+          <button
+            type="button"
+            onClick={toggleOutroAudio}
+            className="absolute top-6 right-5 z-30 flex cursor-pointer items-center gap-2 border-b border-white/60 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white mix-blend-difference transition-opacity hover:opacity-65 sm:top-10 sm:right-12 sm:gap-2.5 sm:text-xs sm:tracking-[0.22em]"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-3.5 items-end gap-[2px]"
+            >
+              {[0, 0.2, 0.35].map((delay, i) => (
+                <span
+                  key={i}
+                  style={{
+                    animationDelay: `${delay}s`,
+                    animationPlayState: outroPlaying ? "running" : "paused",
+                  }}
+                  className={`w-[2px] bg-white ${
+                    outroPlaying
+                      ? "animate-eq h-full opacity-100"
+                      : "h-1 opacity-40"
+                  }`}
+                />
+              ))}
+            </span>
+            <span>
+              {outroPlaying
+                ? "Mute"
+                : outroNeedsClick
+                  ? "Tap For Audio ▶"
+                  : "Play Audio ▶"}
+            </span>
+          </button>
           {/* Colossal drifting top display title (inspo/image copy 2.png "PODCAST" scale) */}
           <div
             aria-hidden="true"
@@ -2665,7 +3133,7 @@ export default function LandingExperience() {
                   stay fly.
                 </span>
                 <h2 className="mt-2 text-[clamp(3.5rem,18vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.045em] text-black">
-                  SUPAFLY
+                  SUPA<span className="mr-[0.045em] inline-block">F</span>LY
                 </h2>
               </div>
 

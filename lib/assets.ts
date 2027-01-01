@@ -1,3 +1,8 @@
+function parseDevFlag(raw: string | undefined): boolean {
+  const normalized = (raw ?? "").trim().toLowerCase();
+  return normalized === "true" || normalized === "1" || normalized === "dev";
+}
+
 function normalizeBaseUrl(raw: string | undefined): string {
   const trimmed = (raw ?? "").trim().replace(/\/+$/, "");
   if (!trimmed) return "";
@@ -5,7 +10,10 @@ function normalizeBaseUrl(raw: string | undefined): string {
   return `https://${trimmed}`;
 }
 
-const ASSET_BASE = normalizeBaseUrl(process.env.NEXT_PUBLIC_ASSET_BASE_URL);
+const USE_LOCAL_PUBLIC_ASSETS = parseDevFlag(process.env.NEXT_PUBLIC_IS_DEV);
+const ASSET_BASE = USE_LOCAL_PUBLIC_ASSETS
+  ? ""
+  : normalizeBaseUrl(process.env.NEXT_PUBLIC_ASSET_BASE_URL);
 
 function encodePath(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -24,8 +32,8 @@ function encodePath(path: string): string {
 
 /**
  * Resolves an image asset path for `next/image`.
- * - When `NEXT_PUBLIC_ASSET_BASE_URL` is unset, returns the raw local `/path` from `public/`.
- * - When set (with or without `https://`), returns the full URL-encoded CDN URL.
+ * - When `NEXT_PUBLIC_IS_DEV=true` (or `NEXT_PUBLIC_ASSET_BASE_URL` is unset), returns the local `/path` from `public/`.
+ * - Otherwise returns the full URL-encoded CDN URL from `NEXT_PUBLIC_ASSET_BASE_URL`.
  */
 export function assetUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
