@@ -129,6 +129,98 @@ const ALBUMS: AlbumEntry[] = [
   },
 ];
 
+const ANSWER_THE_G_VIDEOS = [
+  "/videos/answer%20the%20G/1.mp4",
+  "/videos/answer%20the%20G/2.mp4",
+  "/videos/answer%20the%20G/3.mp4",
+  "/videos/answer%20the%20G/4.mp4",
+  "/videos/answer%20the%20G/5.mp4",
+  "/videos/answer%20the%20G/6.mp4",
+  "/videos/answer%20the%20G/7.mp4",
+] as const;
+
+interface HitSong {
+  index: string;
+  title: string;
+  views: string;
+  year: string;
+  video?: string;
+}
+
+const HIT_SONGS: HitSong[] = [
+  {
+    index: "01",
+    title: "ANSWER THE G",
+    views: "67M+ views",
+    year: "2024",
+  },
+  {
+    index: "02",
+    title: "SAKIN KA",
+    views: "11M+ views",
+    year: "2024",
+    video: "/videos/5.mp4",
+  },
+  {
+    index: "03",
+    title: "PUFF ME UP",
+    views: "40M+ views",
+    year: "2025",
+    video: "/videos/6.mp4",
+  },
+  {
+    index: "04",
+    title: "U LOST",
+    views: "25M+ views",
+    year: "2024",
+    video: "/videos/7.mp4",
+  },
+];
+
+const HIT_SLOTS = [
+  { kicker: "selected cuts", heading: "HIT SONGS" },
+  ...HIT_SONGS.map((song) => ({ kicker: song.views, heading: song.title })),
+];
+
+const SHUFFLE_CHARS_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const SHUFFLE_CHARS_LOWER = "abcdefghijklmnopqrstuvwxyz0123456789+";
+
+function shuffleInterpolate(
+  from: string,
+  to: string,
+  progress: number,
+  alphabet: string
+): string {
+  const p = Math.min(Math.max(progress, 0), 1);
+  if (p <= 0.001) return from;
+  if (p >= 0.999) return to;
+
+  const targetLen = Math.round(from.length + (to.length - from.length) * p);
+  const lockedCount = Math.floor(p * targetLen);
+  const waveEnd = Math.min(targetLen, lockedCount + Math.max(3, Math.ceil(targetLen * 0.4)));
+  const tick = Math.floor(p * 14);
+
+  let out = "";
+  for (let i = 0; i < targetLen; i++) {
+    const destChar = to[i] ?? "";
+    const srcChar = from[i] ?? "";
+
+    if (i < lockedCount) {
+      out += destChar || " ";
+    } else if (i < waveEnd) {
+      if (destChar === " " && p > 0.5) {
+        out += " ";
+      } else {
+        const idx = (tick * 13 + i * 7 + from.length * 3) % alphabet.length;
+        out += alphabet[idx];
+      }
+    } else {
+      out += srcChar || alphabet[(tick * 11 + i * 5) % alphabet.length];
+    }
+  }
+  return out;
+}
+
 const REEL_FRAMES = [
   {
     src: "/groupPhoto/image copy 4.png",
@@ -171,8 +263,10 @@ export default function LandingExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const maskSectionRef = useRef<HTMLElement>(null);
+  const brxSectionRef = useRef<HTMLElement>(null);
   const albumSectionRef = useRef<HTMLElement>(null);
   const albumTrackRef = useRef<HTMLDivElement>(null);
+  const hitsSectionRef = useRef<HTMLElement>(null);
   const reelSectionRef = useRef<HTMLElement>(null);
   const reelTrackRef = useRef<HTMLDivElement>(null);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -181,6 +275,27 @@ export default function LandingExperience() {
   const gengoVideoStartedRef = useRef(false);
   const [activeGengoVideo, setActiveGengoVideo] = useState(0);
   const [gengoVideoStarted, setGengoVideoStarted] = useState(false);
+  const brxAudioRef = useRef<HTMLAudioElement | null>(null);
+  const brxInZoneRef = useRef(false);
+  const brxUserMutedRef = useRef(false);
+  const brxAudioMissingRef = useRef(false);
+  const brxAudioUnlockedRef = useRef(false);
+  const [brxPlaying, setBrxPlaying] = useState(false);
+  const [brxNeedsClick, setBrxNeedsClick] = useState(false);
+  const [brxAudioMissing, setBrxAudioMissing] = useState(false);
+  const hitVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const atgVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const atgAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activeHitRef = useRef(0);
+  const atgAudioReadyRef = useRef(false);
+  const hitsActiveRef = useRef(false);
+  const atgUserMutedRef = useRef(false);
+  const atgAudioUnlockedRef = useRef(false);
+  const [activeHit, setActiveHit] = useState(0);
+  const [activeAtgClip, setActiveAtgClip] = useState(0);
+  const [hitsActive, setHitsActive] = useState(false);
+  const [atgAudioPlaying, setAtgAudioPlaying] = useState(false);
+  const [atgNeedsClick, setAtgNeedsClick] = useState(false);
 
   // Seamless auto-advancing playback across 01.mp4 -> 2.mp4 -> 3.mp4
   useEffect(() => {
@@ -218,6 +333,225 @@ export default function LandingExperience() {
       }
     });
   }, [activeGengoVideo, gengoVideoStarted]);
+
+  // Imperative audio sync for /videos/brx/audio.mp3 (zero race conditions with ScrollTrigger)
+  const syncBrxAudio = useRef<() => void>(() => {});
+  useEffect(() => {
+    syncBrxAudio.current = () => {
+      const audio = brxAudioRef.current;
+      if (!audio) return;
+      const shouldPlay =
+        brxInZoneRef.current &&
+        !brxUserMutedRef.current &&
+        !brxAudioMissingRef.current;
+
+      if (shouldPlay) {
+        audio.muted = false;
+        audio.volume = 1;
+        if (audio.paused) {
+          const playPromise = audio.play();
+          if (playPromise) {
+            playPromise
+              .then(() => {
+                brxAudioUnlockedRef.current = true;
+                setBrxNeedsClick(false);
+              })
+              .catch(() => {
+                setBrxNeedsClick(true);
+              });
+          }
+        }
+      } else if (!audio.paused) {
+        audio.pause();
+      }
+    };
+  }, []);
+
+  const toggleBrxAudio = () => {
+    const audio = brxAudioRef.current;
+    if (!audio || brxAudioMissingRef.current) return;
+
+    if (brxPlaying) {
+      brxUserMutedRef.current = true;
+      audio.pause();
+    } else {
+      brxUserMutedRef.current = false;
+      setBrxNeedsClick(false);
+      audio.muted = false;
+      audio.volume = 1;
+      audio
+        .play()
+        .then(() => {
+          brxAudioUnlockedRef.current = true;
+        })
+        .catch(() => {
+          setBrxNeedsClick(true);
+        });
+    }
+  };
+
+  // Play only the currently active Hit Song background video (including the 7-clip Answer the G sequence)
+  useEffect(() => {
+    atgVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (hitsActive && activeHit === 0 && idx === activeAtgClip) {
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise) {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
+
+    hitVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (hitsActive && idx === activeHit && idx > 0) {
+        const playPromise = video.play();
+        if (playPromise) {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeHit, activeAtgClip, hitsActive]);
+
+  // Imperative audio sync so ScrollTrigger plays/pauses Answer the G with zero race conditions
+  const syncAtgAudio = useRef<() => void>(() => {});
+  useEffect(() => {
+    syncAtgAudio.current = () => {
+      const audio = atgAudioRef.current;
+      if (!audio) return;
+      const shouldPlay =
+        hitsActiveRef.current &&
+        atgAudioReadyRef.current &&
+        activeHitRef.current === 0 &&
+        !atgUserMutedRef.current;
+
+      if (shouldPlay) {
+        audio.muted = false;
+        audio.volume = 1;
+        if (audio.paused) {
+          const playPromise = audio.play();
+          if (playPromise) {
+            playPromise
+              .then(() => {
+                atgAudioUnlockedRef.current = true;
+                setAtgNeedsClick(false);
+              })
+              .catch(() => {
+                setAtgNeedsClick(true);
+              });
+          }
+        }
+      } else if (!audio.paused) {
+        audio.pause();
+      }
+    };
+  }, []);
+
+  // Unlock unmuted HTMLAudio (both BRX and Answer the G) on the first click/tap/keypress
+  // anywhere on the page using volume=0 unmuted priming so later scroll triggers auto-play with sound
+  useEffect(() => {
+    const primeAudio = (
+      audio: HTMLAudioElement | null,
+      unlockedRef: React.MutableRefObject<boolean>,
+      shouldPlayNow: () => boolean,
+      isMuted: () => boolean,
+      onNeedsClickClear: () => void
+    ) => {
+      if (!audio || isMuted()) return;
+
+      if (shouldPlayNow()) {
+        audio.muted = false;
+        audio.volume = 1;
+        audio
+          .play()
+          .then(() => {
+            unlockedRef.current = true;
+            onNeedsClickClear();
+          })
+          .catch(() => {});
+        return;
+      }
+
+      if (unlockedRef.current) return;
+
+      audio.muted = false;
+      audio.volume = 0;
+      audio
+        .play()
+        .then(() => {
+          unlockedRef.current = true;
+          if (shouldPlayNow() && !isMuted()) {
+            audio.volume = 1;
+          } else {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.volume = 1;
+          }
+        })
+        .catch(() => {
+          audio.volume = 1;
+        });
+    };
+
+    const unlockOnGesture = () => {
+      primeAudio(
+        brxAudioRef.current,
+        brxAudioUnlockedRef,
+        () => brxInZoneRef.current && !brxAudioMissingRef.current,
+        () => brxUserMutedRef.current,
+        () => setBrxNeedsClick(false)
+      );
+      primeAudio(
+        atgAudioRef.current,
+        atgAudioUnlockedRef,
+        () =>
+          hitsActiveRef.current &&
+          atgAudioReadyRef.current &&
+          activeHitRef.current === 0,
+        () => atgUserMutedRef.current,
+        () => setAtgNeedsClick(false)
+      );
+    };
+
+    window.addEventListener("pointerdown", unlockOnGesture, { passive: true });
+    window.addEventListener("click", unlockOnGesture, { passive: true });
+    window.addEventListener("keydown", unlockOnGesture, { passive: true });
+    window.addEventListener("touchstart", unlockOnGesture, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("click", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+      window.removeEventListener("touchstart", unlockOnGesture);
+    };
+  }, []);
+
+  const toggleAtgAudio = () => {
+    const audio = atgAudioRef.current;
+    if (!audio) return;
+    if (atgAudioPlaying) {
+      atgUserMutedRef.current = true;
+      audio.pause();
+    } else {
+      atgUserMutedRef.current = false;
+      setAtgNeedsClick(false);
+      audio.muted = false;
+      audio.volume = 1;
+      audio
+        .play()
+        .then(() => {
+          atgAudioUnlockedRef.current = true;
+        })
+        .catch(() => {
+          setAtgNeedsClick(true);
+        });
+    }
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -257,13 +591,14 @@ export default function LandingExperience() {
       });
 
       /* ================================================================
-         01. HERO — Entrance + Massive Split-Apart Scroll Exit
-         (Inspo: image.png — stacked poster type + Lacquer slash + solid bar)
+         01. HERO — Subtle background zoom (SUPAFLY title stays static)
       ================================================================ */
-      const heroIntro = gsap.timeline({ defaults: { ease: "power4.out" } });
-      heroIntro
-        .from(".hero-bg", { scale: 1.18, opacity: 0, duration: 1.35 })
-        .from(".hero-word", { yPercent: 110, opacity: 0, duration: 1 }, "-=0.9");
+      gsap.from(".hero-bg", {
+        scale: 1.18,
+        opacity: 0,
+        duration: 1.35,
+        ease: "power4.out",
+      });
 
       if (heroRef.current) {
         const heroExit = gsap.timeline({
@@ -277,18 +612,6 @@ export default function LandingExperience() {
 
         heroExit
           .to(".hero-bg", { scale: 1.28, yPercent: 16, ease: "none" }, 0)
-          .to(
-            ".hero-word",
-            {
-              scale: 1.22,
-              letterSpacing: "0.06em",
-              yPercent: -22,
-              opacity: 0.12,
-              transformOrigin: "left bottom",
-              ease: "none",
-            },
-            0
-          )
           .to(".hero-eyebrow", { yPercent: -120, opacity: 0, ease: "none" }, 0);
       }
 
@@ -349,6 +672,178 @@ export default function LandingExperience() {
             1.85
           )
           .to(".mask-reveal-quote", { yPercent: -24, opacity: 0, duration: 0.4 }, 2.15);
+      }
+
+      /* ================================================================
+         02B. ORIGIN CHAPTER — "BEFORE HE BECAME SUPAFLY, HE WAS BRX"
+         Act 1: Origin statement
+         Act 2A: Balaclava + headphones enters BIG & centered first
+         Act 2B: Smoothly glides left & shrinks while right-side text ("This is one of the songs that BRX made") & BKB audio bar reveal
+         Act 3: "AND THE REST IS HISTORY." bridge into the Albums section
+      ================================================================ */
+      if (brxSectionRef.current) {
+        const brxEl = brxSectionRef.current;
+        const brxArtEl = brxEl.querySelector<HTMLElement>(".brx-bkb-art");
+
+        const getBrxArtMetrics = () => {
+          if (!brxArtEl) return { dx: 0, dy: 0, bigScale: 1.35 };
+          let rx = brxArtEl.offsetWidth / 2;
+          let ry = brxArtEl.offsetHeight / 2;
+          let node: HTMLElement | null = brxArtEl;
+          while (node && node !== brxEl) {
+            rx += node.offsetLeft;
+            ry += node.offsetTop;
+            node = node.offsetParent as HTMLElement | null;
+          }
+          const w = brxArtEl.offsetWidth || 500;
+          const targetBig = Math.min(
+            brxEl.clientWidth * 0.94,
+            brxEl.clientHeight * 0.95,
+            940
+          );
+          return {
+            dx: brxEl.clientWidth / 2 - rx,
+            dy: brxEl.clientHeight / 2 - ry,
+            bigScale: Math.max(targetBig / w, 1.55),
+          };
+        };
+
+        const brxTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: brxEl,
+            start: "top top",
+            end: "+=460%",
+            pin: true,
+            scrub: 1.2,
+            invalidateOnRefresh: true,
+            onEnter: () => {
+              brxInZoneRef.current = true;
+              syncBrxAudio.current();
+            },
+            onEnterBack: () => {
+              brxInZoneRef.current = true;
+              syncBrxAudio.current();
+            },
+            onUpdate: (self) => {
+              const inZone = self.progress <= 0.78;
+              if (brxInZoneRef.current !== inZone) {
+                brxInZoneRef.current = inZone;
+              }
+              syncBrxAudio.current();
+            },
+            onLeave: () => {
+              brxInZoneRef.current = false;
+              syncBrxAudio.current();
+            },
+            onLeaveBack: () => {
+              brxInZoneRef.current = false;
+              syncBrxAudio.current();
+            },
+          },
+        });
+
+        // Act 1 (0.0 -> 1.1): "but / BEFORE HE BECAME SUPAFLY, HE WAS BRX."
+        brxTl
+          .fromTo(
+            ".brx-statement-line",
+            { yPercent: 60, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              stagger: 0.14,
+              duration: 0.65,
+              ease: "power3.out",
+            },
+            0
+          )
+          .to(
+            ".brx-act-1",
+            { yPercent: -24, opacity: 0, duration: 0.45, ease: "power2.in" },
+            1.0
+          )
+          // Act 2A (1.2 -> 2.1): Balaclava + headphones appears FIRST, big & dead-center
+          .fromTo(
+            ".brx-act-2",
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.15 },
+            1.2
+          )
+          .fromTo(
+            brxArtEl,
+            {
+              x: () => getBrxArtMetrics().dx,
+              y: () => getBrxArtMetrics().dy + 48,
+              scale: () => getBrxArtMetrics().bigScale * 0.88,
+              opacity: 0,
+            },
+            {
+              x: () => getBrxArtMetrics().dx,
+              y: () => getBrxArtMetrics().dy,
+              scale: () => getBrxArtMetrics().bigScale,
+              opacity: 1,
+              duration: 0.85,
+              ease: "power3.out",
+            },
+            1.25
+          )
+          // Act 2B (2.3 -> 3.5): Smoothly glides to the left side while shrinking,
+          // and reveals the right-side copy ("This is one of the songs that BRX made")
+          .to(
+            brxArtEl,
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              duration: 1.2,
+              ease: "power2.inOut",
+            },
+            2.3
+          )
+          .fromTo(
+            ".brx-era-copy",
+            { x: 36, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              stagger: 0.12,
+              duration: 0.7,
+              ease: "power3.out",
+            },
+            2.7
+          )
+          // Hold on the left artwork + right story, then fade out cleanly
+          .to(
+            ".brx-act-2",
+            { yPercent: -16, autoAlpha: 0, duration: 0.5, ease: "power2.in" },
+            4.1
+          )
+          // Act 3 (4.4 -> 5.45): "AND THE REST IS HISTORY." bridge into Albums
+          .fromTo(
+            ".brx-act-3",
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.15 },
+            4.4
+          )
+          .fromTo(
+            ".brx-history-title",
+            { scale: 0.84, letterSpacing: "-0.06em", opacity: 0, yPercent: 22 },
+            {
+              scale: 1.06,
+              letterSpacing: "0.02em",
+              opacity: 1,
+              yPercent: 0,
+              duration: 0.85,
+              ease: "power3.out",
+            },
+            4.45
+          )
+          .fromTo(
+            ".brx-history-meta",
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, stagger: 0.1, duration: 0.45 },
+            4.7
+          )
+          .to({}, { duration: 0.45 }, 5.1);
       }
 
       /* ================================================================
@@ -651,7 +1146,261 @@ export default function LandingExperience() {
       }
 
       /* ================================================================
-         04. HORIZONTAL CINEMA REEL + FINALE
+         04. HIT SONGS — SCROLL-SCRUBBED TEXT SHUFFLE -> GLIDE TO LEFT & SHRINK
+         1) "selected cuts" / "HIT SONGS" shuffles centered into "67M+ views" / "ANSWER THE G"
+         2) Glides smoothly to the left side & shrinks to small letters to highlight the MV
+         3) Shuffles smoothly through Sakin Ka -> Puff Me Up -> U Lost in the left lockup
+      ================================================================ */
+      if (hitsSectionRef.current) {
+        const hitsEl = hitsSectionRef.current;
+        const kickerSlot = hitsEl.querySelector<HTMLElement>(".hits-kicker-slot");
+        const headingSlot = hitsEl.querySelector<HTMLElement>(".hits-heading-slot");
+        const kickerText = hitsEl.querySelector<HTMLElement>(".hits-kicker-text");
+        const headingText = hitsEl.querySelector<HTMLElement>(".hits-heading-text");
+
+        const hitsState = {
+          dock: 0, // 0 = centered, 1 = flush left
+          kickerSeg: 0, // 0..4 (0=intro, 1..4=songs)
+          headingSeg: 0,
+        };
+
+        const syncHitsText = () => {
+          if (kickerText && kickerSlot) {
+            const seg = Math.min(Math.max(hitsState.kickerSeg, 0), HIT_SLOTS.length - 1);
+            const baseIdx = Math.min(Math.floor(seg), HIT_SLOTS.length - 2);
+            const localP = seg - baseIdx;
+            const nextStr = shuffleInterpolate(
+              HIT_SLOTS[baseIdx].kicker,
+              HIT_SLOTS[baseIdx + 1].kicker,
+              localP,
+              SHUFFLE_CHARS_LOWER
+            );
+            if (kickerText.textContent !== nextStr) {
+              kickerText.textContent = nextStr;
+            }
+            const centerX = Math.max(
+              (kickerSlot.clientWidth - kickerText.offsetWidth) / 2,
+              0
+            );
+            gsap.set(kickerText, { x: centerX * (1 - hitsState.dock) });
+          }
+
+          if (headingText && headingSlot) {
+            const seg = Math.min(Math.max(hitsState.headingSeg, 0), HIT_SLOTS.length - 1);
+            const baseIdx = Math.min(Math.floor(seg), HIT_SLOTS.length - 2);
+            const localP = seg - baseIdx;
+            const nextStr = shuffleInterpolate(
+              HIT_SLOTS[baseIdx].heading,
+              HIT_SLOTS[baseIdx + 1].heading,
+              localP,
+              SHUFFLE_CHARS_UPPER
+            );
+            if (headingText.textContent !== nextStr) {
+              headingText.textContent = nextStr;
+            }
+            const centerX = Math.max(
+              (headingSlot.clientWidth - headingText.offsetWidth) / 2,
+              0
+            );
+            gsap.set(headingText, { x: centerX * (1 - hitsState.dock) });
+          }
+        };
+
+        // Initialize centered intro strings
+        syncHitsText();
+
+        const hitsTl = gsap.timeline({
+          onUpdate: syncHitsText,
+          scrollTrigger: {
+            trigger: hitsEl,
+            start: "top top",
+            end: "+=780%",
+            pin: true,
+            scrub: 1.8,
+            invalidateOnRefresh: true,
+            snap: {
+              snapTo: "labelsDirectional",
+              duration: { min: 1.25, max: 2.35 },
+              delay: 0.28,
+              ease: "sine.inOut",
+            },
+            onRefresh: syncHitsText,
+            onEnter: () => {
+              hitsActiveRef.current = true;
+              atgAudioReadyRef.current = true;
+              setHitsActive(true);
+              syncAtgAudio.current();
+            },
+            onEnterBack: () => {
+              hitsActiveRef.current = true;
+              setHitsActive(true);
+              syncAtgAudio.current();
+            },
+            onLeave: () => {
+              hitsActiveRef.current = false;
+              atgAudioReadyRef.current = false;
+              setHitsActive(false);
+              syncAtgAudio.current();
+            },
+            onLeaveBack: () => {
+              hitsActiveRef.current = false;
+              atgAudioReadyRef.current = false;
+              setHitsActive(false);
+              syncAtgAudio.current();
+            },
+            onUpdate: (self) => {
+              const p = self.progress;
+              const nextIdx =
+                p < 0.42 ? 0 : p < 0.62 ? 1 : p < 0.81 ? 2 : 3;
+              if (activeHitRef.current !== nextIdx) {
+                activeHitRef.current = nextIdx;
+                setActiveHit(nextIdx);
+              }
+              const inAtgAudio = p < 0.42;
+              if (atgAudioReadyRef.current !== inAtgAudio) {
+                atgAudioReadyRef.current = inAtgAudio;
+              }
+              syncAtgAudio.current();
+            },
+          },
+        });
+
+        // Label 0: Intro lock ("selected cuts" / "HIT SONGS")
+        hitsTl.addLabel("hits-intro", 0);
+
+        // Transition 0 -> 1: Text shuffles into "67M+ views" / "ANSWER THE G" AT THE SAME TIME
+        // as it slowly glides from center to the left side & shrinks to spotlight the MV
+        hitsTl
+          .fromTo(
+            ".hit-slide-0",
+            { clipPath: "inset(50% 0% 50% 0%)", opacity: 0.45 },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+              duration: 1.3,
+              ease: "power2.inOut",
+            },
+            0.15
+          )
+          .to(
+            hitsState,
+            {
+              kickerSeg: 1,
+              duration: 2.4,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            hitsState,
+            {
+              headingSeg: 1,
+              duration: 2.55,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            hitsState,
+            {
+              dock: 1,
+              duration: 2.6,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            ".hits-stage-box",
+            {
+              y: () => hitsEl.clientHeight * 0.27,
+              duration: 2.6,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            kickerSlot,
+            {
+              scale: 0.7,
+              y: 12,
+              transformOrigin: "left bottom",
+              duration: 2.6,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            headingSlot,
+            {
+              scale: 0.3,
+              transformOrigin: "left top",
+              duration: 2.6,
+              ease: "sine.inOut",
+            },
+            0.25
+          )
+          .to(
+            ".hits-video-scrim",
+            {
+              opacity: 0.12,
+              duration: 2.4,
+              ease: "power2.out",
+            },
+            0.35
+          )
+          .fromTo(
+            ".hits-bottom-bar",
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
+            1.85
+          )
+          // Lock point for Hit 01 ("ANSWER THE G") — full MV + left-docked title settled
+          .addLabel("hit-0", 3.05);
+
+        // Seamless, slightly slower vertical curtain wipes & flush-left text shuffles: Hit 01 -> 02 -> 03 -> 04
+        [1, 2, 3].forEach((songIdx) => {
+          const t = 3.35 + (songIdx - 1) * 1.8;
+          const nextSeg = songIdx + 1;
+
+          hitsTl
+            .fromTo(
+              `.hit-slide-${songIdx}`,
+              { clipPath: "inset(100% 0% 0% 0%)" },
+              {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 1.15,
+                ease: "power2.inOut",
+              },
+              t
+            )
+            .to(
+              hitsState,
+              {
+                kickerSeg: nextSeg,
+                duration: 1.0,
+                ease: "sine.inOut",
+              },
+              t + 0.16
+            )
+            .to(
+              hitsState,
+              {
+                headingSeg: nextSeg,
+                duration: 1.15,
+                ease: "sine.inOut",
+              },
+              t + 0.2
+            )
+            // Lock point for each hit song once its curtain & text shuffle finish
+            .addLabel(`hit-${songIdx}`, t + 1.45);
+        });
+
+        // Final hold on Hit 04 ("U LOST") so the MV breathes cleanly before Group Photos
+        hitsTl.to({}, { duration: 0.85 }, 8.4).addLabel("hits-end", 9.25);
+      }
+
+      /* ================================================================
+         05. HORIZONTAL CINEMA REEL + FINALE
          (Inspo: image copy 2.png — colossal top headline + floating script + raw visuals)
       ================================================================ */
       if (reelSectionRef.current && reelTrackRef.current) {
@@ -895,6 +1644,154 @@ export default function LandingExperience() {
         </section>
 
         {/* ================================================================
+            SECTION 02B — ORIGIN: "BEFORE HE BECAME SUPAFLY, HE WAS BRX"
+            Plays BRX-era track, shows monochrome image placeholder, bridges with
+            "AND THE REST IS HISTORY." directly into the Albums section
+        ================================================================ */}
+        <section
+          id="brx"
+          ref={brxSectionRef}
+          className="relative h-[100svh] w-full overflow-hidden border-t border-white/12 bg-black text-[#F2EFE9] motion-reduce:h-auto"
+        >
+          {/* BRX audio track at public/videos/brx/audio.mp3 */}
+          <audio
+            ref={brxAudioRef}
+            src="/videos/brx/audio.mp3"
+            loop
+            preload="auto"
+            onPlay={() => {
+              setBrxPlaying(true);
+              setBrxNeedsClick(false);
+            }}
+            onPause={() => setBrxPlaying(false)}
+            onCanPlay={() => {
+              brxAudioMissingRef.current = false;
+              setBrxAudioMissing(false);
+            }}
+            onError={() => {
+              brxAudioMissingRef.current = true;
+              setBrxAudioMissing(true);
+              setBrxPlaying(false);
+            }}
+          />
+
+          {/* ACT 1: Opening Statement */}
+          <div className="brx-act-1 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center motion-reduce:relative motion-reduce:py-24">
+            <span className="brx-statement-line font-lacquer mb-4 -rotate-2 text-lg text-[#F2EFE9]/70 sm:text-2xl">
+              but
+            </span>
+            <h2 className="flex flex-col items-center text-[clamp(2.8rem,10.5vw,9.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#F2EFE9]">
+              <span className="brx-statement-line">BEFORE HE BECAME</span>
+              <span className="brx-statement-line text-[#F2EFE9]/25 line-through decoration-white/35 decoration-[3px]">
+                SUPAFLY,
+              </span>
+              <span className="brx-statement-line text-white">
+                HE WAS BRX.
+              </span>
+            </h2>
+          </div>
+
+          {/* ACT 2: Big Centered Balaclava + Headphones -> Glides Left & Shrinks -> Right-Side BRX Story */}
+          <div className="brx-act-2 invisible absolute inset-0 z-20 flex items-center px-6 py-10 opacity-0 sm:px-10 lg:px-16 motion-reduce:visible motion-reduce:relative motion-reduce:opacity-100">
+            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-10 md:grid-cols-12 lg:gap-14">
+              {/* Left (6 cols): Starts BIG & DEAD-CENTER, then glides smoothly here */}
+              <div className="md:col-span-6">
+                <div className="brx-bkb-art relative mx-auto aspect-square w-[78vw] max-w-[540px] will-change-transform md:w-full">
+                  <Image
+                    src="/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.png"
+                    alt="Matte-black headphones framing a centered knit balaclava for BKB by BRX"
+                    fill
+                    sizes="(max-width: 768px) 84vw, 940px"
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+
+              {/* Right (6 cols): Reveals after artwork moves left */}
+              <div className="md:col-span-6">
+                <span className="brx-era-copy font-lacquer inline-block -rotate-2 text-lg text-[#F2EFE9]/75 sm:text-2xl">
+                  bkb · brx
+                </span>
+                <h3 className="brx-era-copy mt-3 text-[clamp(2.4rem,5.8vw,5.2rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] text-white">
+                  THIS IS ONE OF THE SONGS THAT BRX MADE.
+                </h3>
+                <p className="brx-era-copy mt-5 max-w-xl text-sm leading-relaxed text-[#F2EFE9]/75 sm:text-base lg:text-lg">
+                  Raw, stripped-down, and unfiltered — before he ever became{" "}
+                  <span className="font-bold text-white">Supafly</span>, tracks
+                  like <span className="font-bold text-white">BKB</span> laid
+                  the foundation.
+                </p>
+
+                {/* Minimal Hairline Audio Bar (zero cards) */}
+                <div className="brx-era-copy mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-b border-white/20 py-4">
+                  <div className="flex items-center gap-4">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-5 items-end gap-[3px]"
+                    >
+                      {[0, 0.18, 0.36, 0.12].map((delay, barIdx) => (
+                        <span
+                          key={barIdx}
+                          style={{
+                            animationDelay: `${delay}s`,
+                            animationPlayState: brxPlaying
+                              ? "running"
+                              : "paused",
+                          }}
+                          className={`w-[2px] bg-white transition-opacity ${
+                            brxPlaying
+                              ? "animate-eq h-full opacity-100"
+                              : "h-1.5 opacity-35"
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">
+                        {brxPlaying ? "NOW PLAYING · BKB — BRX" : "BKB — BRX"}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F2EFE9]/50">
+                        {brxAudioMissing
+                          ? "Add audio file at public/videos/brx/audio.mp3"
+                          : brxNeedsClick
+                            ? "Tap to listen"
+                            : brxPlaying
+                              ? "Playing"
+                              : "Paused"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!brxAudioMissing && (
+                    <button
+                      type="button"
+                      onClick={toggleBrxAudio}
+                      className="cursor-pointer border-b border-white pb-1 text-xs font-bold uppercase tracking-[0.24em] text-white transition-opacity hover:opacity-60"
+                    >
+                      {brxPlaying ? "Pause ❚❚" : "Play Track ▶"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ACT 3: Bridge Into The Albums ("AND THE REST IS HISTORY.") */}
+          <div className="brx-act-3 invisible pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black px-6 text-center opacity-0 motion-reduce:visible motion-reduce:relative motion-reduce:py-24 motion-reduce:opacity-100">
+            <span className="brx-history-meta font-lacquer mb-3 -rotate-2 text-lg text-[#F2EFE9]/75 sm:text-2xl">
+              from brx to supafly...
+            </span>
+            <h2 className="brx-history-title max-w-6xl text-[clamp(3rem,12vw,11.5rem)] font-black uppercase leading-[0.84] tracking-[-0.04em] text-white">
+              AND THE REST IS HISTORY.
+            </h2>
+            <p className="brx-history-meta mt-8 text-[11px] font-bold uppercase tracking-[0.34em] text-[#F2EFE9]/60">
+              THE ALBUMS ↓
+            </p>
+          </div>
+        </section>
+
+        {/* ================================================================
             SECTION 03 — ZERO-CUT HORIZONTAL ALBUMS -> CATCH-UP SIDE-BY-SIDE + TRACKS
             The exact same 3 album covers move continuously with zero cuts:
             Bakasakali -> 8 -> G10CSHEEP -> G10CSHEEP slides right while 8 & Bakasakali
@@ -984,7 +1881,7 @@ export default function LandingExperience() {
                       alt={`${album.title} album cover`}
                       fill
                       sizes="(max-width: 768px) 60vw, 380px"
-                      className="object-cover grayscale contrast-[1.1]"
+                      className="object-cover"
                     />
                   </div>
 
@@ -1036,7 +1933,198 @@ export default function LandingExperience() {
         </section>
 
         {/* ================================================================
-            SECTION 04 — HORIZONTAL CINEMA REEL + FINALE (inspo/image copy 2.png)
+            SECTION 04 — HIT SONGS (MORPHING VIEWS & TITLES + CINEMA CURTAINS)
+            "selected cuts" -> views · "HIT SONGS" -> song title
+            01 Answer the G (videos/answer the G/1..7.mp4) · 02 Sakin Ka · 03 Puff Me Up · 04 U Lost
+        ================================================================ */}
+        <section
+          id="hits"
+          ref={hitsSectionRef}
+          className="relative h-[100svh] w-full overflow-hidden border-t border-white/12 bg-black text-[#F2EFE9] motion-reduce:h-auto"
+        >
+          {/* Answer the G audio track — starts playing when Hit 01 appears */}
+          <audio
+            ref={atgAudioRef}
+            src="/videos/answer%20the%20G/audio.mp3"
+            loop
+            preload="auto"
+            onPlay={() => {
+              setAtgAudioPlaying(true);
+              setAtgNeedsClick(false);
+            }}
+            onPause={() => setAtgAudioPlaying(false)}
+          />
+
+          {/* Layer 1: 4 Stacked Full-Bleed Monochrome Video Curtains */}
+          {HIT_SONGS.map((song, idx) => (
+            <div
+              key={song.title}
+              style={{ zIndex: 10 + idx }}
+              className={`hit-slide-${idx} pointer-events-none absolute inset-0 overflow-hidden bg-black motion-reduce:hidden`}
+            >
+              {idx === 0 ? (
+                ANSWER_THE_G_VIDEOS.map((src, clipIdx) => (
+                  <video
+                    key={src}
+                    ref={(el) => {
+                      atgVideoRefs.current[clipIdx] = el;
+                    }}
+                    src={src}
+                    muted
+                    playsInline
+                    preload={clipIdx === 0 ? "auto" : "metadata"}
+                    onEnded={() => {
+                      if (hitsActive && activeHit === 0 && clipIdx === activeAtgClip) {
+                        setActiveAtgClip(
+                          (prev) => (prev + 1) % ANSWER_THE_G_VIDEOS.length
+                        );
+                      }
+                    }}
+                    className={`absolute inset-0 h-full w-full object-cover grayscale contrast-[1.14] transition-opacity duration-300 ${
+                      clipIdx === activeAtgClip ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                ))
+              ) : (
+                <video
+                  ref={(el) => {
+                    hitVideoRefs.current[idx] = el;
+                  }}
+                  src={song.video}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-cover grayscale contrast-[1.14]"
+                />
+              )}
+              <div className="hits-video-scrim absolute inset-0 bg-black/40" />
+            </div>
+          ))}
+
+          {/* Layer 2: Shared Transforming Typography Stage
+              Starts centered & monumental -> letter-by-letter transition -> glides left & shrinks to spotlight the MV */}
+          <div className="relative z-30 flex h-full w-full flex-col justify-between px-6 py-10 sm:px-12 sm:py-12 lg:px-16 motion-reduce:hidden">
+            {/* Clean Top Row (top-left empty, minimal year on top-right) */}
+            <div className="flex items-center justify-end text-[11px] font-bold uppercase tracking-[0.3em] text-[#F2EFE9]/75">
+              <span>{HIT_SONGS[activeHit]?.year}</span>
+            </div>
+
+            {/* Shuffling Text Stage (starts centered -> shuffles -> glides left & shrinks to highlight MV) */}
+            <div className="hits-stage-box my-auto flex w-full flex-col items-start will-change-transform">
+              {/* Top Line: shuffles "selected cuts" -> "67M+ views" -> "11M+ views" -> "40M+ views" -> "25M+ views" */}
+              <div className="hits-kicker-slot relative h-10 w-full will-change-transform sm:h-14">
+                <span className="hits-kicker-text font-lacquer absolute inset-y-0 left-0 flex w-fit items-center -rotate-1 whitespace-nowrap text-xl text-[#F2EFE9]/95 sm:text-3xl">
+                  {HIT_SLOTS[0].kicker}
+                </span>
+              </div>
+
+              {/* Main Line: shuffles "HIT SONGS" -> "ANSWER THE G" -> "SAKIN KA" -> "PUFF ME UP" -> "U LOST" */}
+              <div className="hits-heading-slot relative mt-1 h-[clamp(3.6rem,14.5vw,13.5rem)] w-full will-change-transform">
+                <h2 className="hits-heading-text absolute inset-y-0 left-0 flex w-fit items-center whitespace-nowrap text-[clamp(2.8rem,12.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-white">
+                  {HIT_SLOTS[0].heading}
+                </h2>
+              </div>
+            </div>
+
+            {/* Minimal Bottom Row: Streaming Links + 4-Step Progress Ticks */}
+            <div className="hits-bottom-bar flex items-center justify-between border-t border-white/15 pt-5 text-xs font-bold uppercase tracking-[0.26em] text-[#F2EFE9] opacity-0">
+              <div className="flex items-center gap-8">
+                <a
+                  href="https://open.spotify.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
+                >
+                  Spotify ↗
+                </a>
+                <a
+                  href="https://www.youtube.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
+                >
+                  YouTube ↗
+                </a>
+              </div>
+
+              <div className="flex items-center gap-6">
+                {activeHit === 0 && (
+                  <button
+                    type="button"
+                    onClick={toggleAtgAudio}
+                    className="flex cursor-pointer items-center gap-2.5 border-b border-[#F2EFE9]/60 pb-1 text-xs font-bold uppercase tracking-[0.22em] text-white transition-opacity hover:opacity-65"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-3.5 items-end gap-[2px]"
+                    >
+                      {[0, 0.2, 0.35].map((delay, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            animationDelay: `${delay}s`,
+                            animationPlayState: atgAudioPlaying
+                              ? "running"
+                              : "paused",
+                          }}
+                          className={`w-[2px] bg-white ${
+                            atgAudioPlaying
+                              ? "animate-eq h-full opacity-100"
+                              : "h-1 opacity-40"
+                          }`}
+                        />
+                      ))}
+                    </span>
+                    <span>
+                      {atgAudioPlaying
+                        ? "Mute"
+                        : atgNeedsClick
+                          ? "Tap For Audio ▶"
+                          : "Play Audio ▶"}
+                    </span>
+                  </button>
+                )}
+
+                <div
+                  aria-hidden="true"
+                  className="hidden items-center gap-2 sm:flex"
+                >
+                  {HIT_SONGS.map((s, tickIdx) => (
+                    <span
+                      key={s.index}
+                      className={`h-[2px] transition-all duration-300 ${
+                        tickIdx === activeHit
+                          ? "w-10 bg-white"
+                          : "w-4 bg-white/30"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Reduced-Motion Accessible Fallback */}
+          <div className="hidden flex-col divide-y divide-white/15 px-6 py-16 motion-reduce:flex sm:px-12">
+            {HIT_SONGS.map((song) => (
+              <div
+                key={`rm-${song.title}`}
+                className="flex flex-col items-center py-12 text-center"
+              >
+                <span className="font-lacquer text-xl text-[#F2EFE9]/80">
+                  {song.views}
+                </span>
+                <h2 className="mt-2 text-5xl font-black uppercase tracking-[-0.04em] text-white sm:text-7xl">
+                  {song.title}
+                </h2>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 05 — HORIZONTAL CINEMA REEL + FINALE (inspo/image copy 2.png)
             Colossal scrolling headline · Raw frameless photos · Handwritten Lacquer notes
         ================================================================ */}
         <section
@@ -1063,7 +2151,7 @@ export default function LandingExperience() {
                 This part hit different...
               </span>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.28em] text-[#F2EFE9]/60">
-                04 / 04 · THE COLLECTIVE
+                05 / 05 · THE COLLECTIVE
               </p>
             </div>
 
