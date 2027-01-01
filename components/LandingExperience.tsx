@@ -13,6 +13,12 @@ const HERO_VIDEOS = [
   "/videos/3.mp4",
 ] as const;
 
+const GENGO_VIDEOS = [
+  "/videos/gtfa/3.mp4",
+  "/videos/gtfa/1.mp4",
+  "/videos/gtfa/5.mp4",
+] as const;
+
 const REEL_FRAMES = [
   {
     src: "/supafly/image.png",
@@ -81,6 +87,10 @@ export default function LandingExperience() {
   const reelTrackRef = useRef<HTMLDivElement>(null);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeHeroVideo, setActiveHeroVideo] = useState(0);
+  const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const gengoVideoStartedRef = useRef(false);
+  const [activeGengoVideo, setActiveGengoVideo] = useState(0);
+  const [gengoVideoStarted, setGengoVideoStarted] = useState(false);
 
   // Seamless auto-advancing playback across 01.mp4 -> 2.mp4 -> 3.mp4
   useEffect(() => {
@@ -98,6 +108,27 @@ export default function LandingExperience() {
     });
   }, [activeHeroVideo]);
 
+  // Seamless auto-advancing playback across gtfa/3.mp4 -> gtfa/1.mp4 -> gtfa/5.mp4
+  // Starts once Section 02 reaches ~55% scroll and continues playing afterwards
+  useEffect(() => {
+    gengoVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (!gengoVideoStarted) {
+        video.pause();
+        return;
+      }
+      if (idx === activeGengoVideo) {
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise) {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeGengoVideo, gengoVideoStarted]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -105,7 +136,22 @@ export default function LandingExperience() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      const target = maskSectionRef.current;
+      if (!target) return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting) && !gengoVideoStartedRef.current) {
+            gengoVideoStartedRef.current = true;
+            setGengoVideoStarted(true);
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.5 }
+      );
+      observer.observe(target);
+      return () => observer.disconnect();
+    }
 
     const ctx = gsap.context(() => {
       // Global scroll progress hairline
@@ -169,6 +215,12 @@ export default function LandingExperience() {
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (!gengoVideoStartedRef.current && self.progress >= 0.55) {
+                gengoVideoStartedRef.current = true;
+                setGengoVideoStarted(true);
+              }
+            },
           },
         });
 
@@ -397,7 +449,7 @@ export default function LandingExperience() {
             </p>
 
             <div className="relative select-none">
-              <h1 className="hero-word font-gengo whitespace-nowrap text-[clamp(4.2rem,13.5vw,12.5rem)] font-bold uppercase leading-[0.86] tracking-[-0.02em] text-white [-webkit-text-stroke:0.048em_#FFFFFF] [paint-order:stroke_fill] drop-shadow-[0_14px_40px_rgba(0,0,0,0.92)]">
+              <h1 className="hero-word font-sans whitespace-nowrap text-[clamp(4.2rem,13.5vw,12.5rem)] font-black uppercase leading-[0.86] tracking-[-0.02em] text-white [-webkit-text-stroke:0.032em_#FFFFFF] [paint-order:stroke_fill] drop-shadow-[0_14px_40px_rgba(0,0,0,0.92)]">
                 SUPA<span className="mr-[0.035em] inline-block">F</span>LY
               </h1>
             </div>
@@ -413,15 +465,28 @@ export default function LandingExperience() {
           ref={maskSectionRef}
           className="relative h-[100svh] w-full overflow-hidden bg-black"
         >
-          {/* Underlying Full-Bleed Portrait 1 (Night car shot behind GENGO stencil) */}
+          {/* Underlying Full-Bleed Video Sequence behind GENGO stencil (gtfa/3.mp4 -> 1.mp4 -> 5.mp4) */}
           <div className="mask-photo-primary absolute inset-0">
-            <Image
-              src="/supafly/Screenshot 2027-01-01 at 12.20.12 PM.png"
-              alt="Supafly leaning out of car at night"
-              fill
-              sizes="100vw"
-              className="object-cover object-[42%_38%] grayscale contrast-[1.1]"
-            />
+            {GENGO_VIDEOS.map((src, idx) => (
+              <video
+                key={src}
+                ref={(el) => {
+                  gengoVideoRefs.current[idx] = el;
+                }}
+                src={src}
+                muted
+                playsInline
+                preload="auto"
+                onEnded={() => {
+                  if (gengoVideoStarted && idx === activeGengoVideo) {
+                    setActiveGengoVideo((prev) => (prev + 1) % GENGO_VIDEOS.length);
+                  }
+                }}
+                className={`absolute inset-0 h-full w-full object-cover grayscale contrast-[1.1] transition-opacity duration-500 ${
+                  idx === activeGengoVideo ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))}
             <div className="absolute inset-0 bg-black/25" />
           </div>
 

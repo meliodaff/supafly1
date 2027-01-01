@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
-import { Anton, Barlow_Semi_Condensed, Lacquer } from "next/font/google";
+import { Barlow_Semi_Condensed, Lacquer } from "next/font/google";
 import "./globals.css";
 
 const barlowSemiCondensed = Barlow_Semi_Condensed({
   variable: "--font-prachason-fallback",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
-
-const anton = Anton({
-  variable: "--font-anton",
-  subsets: ["latin"],
-  weight: "400",
   display: "swap",
 });
 
@@ -32,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${barlowSemiCondensed.variable} ${anton.variable} ${lacquer.variable} dark antialiased`}
+      className={`${barlowSemiCondensed.variable} ${lacquer.variable} dark antialiased`}
     >
       <body className="min-h-screen bg-black text-[#F2EFE9] font-sans overflow-x-hidden selection:bg-[#F2EFE9] selection:text-black">
         {children}

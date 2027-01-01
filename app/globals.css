@@ -12,7 +12,6 @@
   --color-foreground: var(--bone);
   --font-sans: "Prachason Neue SemiCondensed", var(--font-prachason-fallback),
     ui-sans-serif, system-ui, sans-serif;
-  --font-gengo: var(--font-anton), "Impact", sans-serif;
   --font-accent: var(--font-lacquer), cursive;
 }
 
@@ -35,10 +34,6 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: #404040;
-}
-
-.font-gengo {
-  font-family: var(--font-anton), "Impact", sans-serif;
 }
 
 .font-lacquer {
