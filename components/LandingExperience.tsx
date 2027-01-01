@@ -646,8 +646,10 @@ export default function LandingExperience() {
             0
           )
           // Massive scale-through on the SVG stencil plate (centered on the diagonal stroke of "N" in "GENGO")
-          .to(
+          // Using explicit fromTo ensures ScrollTrigger.refresh() never caches opacity:0 / scale:18 as the start state
+          .fromTo(
             ".mask-svg-plate",
+            { scale: 1, transformOrigin: "50% 45%" },
             {
               scale: 18,
               transformOrigin: "50% 45%",
@@ -656,7 +658,12 @@ export default function LandingExperience() {
             },
             0.25
           )
-          .to(".mask-svg-plate", { opacity: 0, duration: 0.25 }, 1.25)
+          .fromTo(
+            ".mask-svg-plate",
+            { autoAlpha: 1 },
+            { autoAlpha: 0, duration: 0.25 },
+            1.25
+          )
           // Reveal Supafly biography cleanly over the playing monochrome video
           .fromTo(
             ".mask-reveal-quote",
@@ -756,8 +763,9 @@ export default function LandingExperience() {
             },
             0
           )
-          .to(
+          .fromTo(
             ".brx-act-1",
+            { yPercent: 0, opacity: 1 },
             { yPercent: -24, opacity: 0, duration: 0.45, ease: "power2.in" },
             1.0
           )
@@ -826,10 +834,9 @@ export default function LandingExperience() {
           )
           .fromTo(
             ".brx-history-title",
-            { scale: 0.84, letterSpacing: "-0.06em", opacity: 0, yPercent: 22 },
+            { scale: 0.88, opacity: 0, yPercent: 22 },
             {
-              scale: 1.06,
-              letterSpacing: "0.02em",
+              scale: 1.04,
               opacity: 1,
               yPercent: 0,
               duration: 0.85,
@@ -886,12 +893,20 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=620%",
+            end: "+=860%",
             pin: true,
-            scrub: 1,
+            scrub: 1.8,
             invalidateOnRefresh: true,
+            snap: {
+              snapTo: "labelsDirectional",
+              duration: { min: 1.35, max: 2.65 },
+              delay: 0.26,
+              ease: "sine.inOut",
+            },
           },
         });
+
+        albumTl.addLabel("album-start", 0);
 
         // Stage 1 (0.0 -> 1.0): Bakasakali locks into its iconic center poster stance
         albumTl
@@ -938,6 +953,8 @@ export default function LandingExperience() {
             { y: 0, opacity: 1, stagger: 0.1, duration: 0.45 },
             0.5
           )
+          // Lock point 1: Bakasakali centered poster stance
+          .addLabel("album-0", 1.05)
           // Stage 2A (1.2 -> 2.45): Horizontal scroll Bakasakali -> 8
           .to(
             albumTrack,
@@ -1001,6 +1018,8 @@ export default function LandingExperience() {
             { scale: 1.16, letterSpacing: "0.14em", opacity: 1, duration: 1.1, ease: "none" },
             1.35
           )
+          // Lock point 2: "8" centered poster stance
+          .addLabel("album-1", 2.55)
           // Stage 2B (2.7 -> 3.95): Horizontal scroll 8 -> GRA GRA G10CSHEEP
           .to(
             albumTrack,
@@ -1051,11 +1070,14 @@ export default function LandingExperience() {
             { scale: 1.15, letterSpacing: "0.02em", opacity: 1, duration: 1.1, ease: "none" },
             2.85
           )
+          // Lock point 3: "GRA GRA G10CSHEEP" centered poster stance
+          .addLabel("album-2", 4.05)
           // Stage 3 (4.2 -> 5.45): ZERO CUT!
           // Backdrop fades smoothly while the exact G10CSHEEP cover glides to the right column
           // and the exact 8 & Bakasakali covers catch up smoothly from the left!
-          .to(
+          .fromTo(
             ".album-backdrop-stage",
+            { opacity: 1 },
             {
               opacity: 0,
               duration: 0.65,
@@ -1099,15 +1121,15 @@ export default function LandingExperience() {
             },
             4.44
           )
-          // Stage 4 (5.45 -> 6.85): Hairlines draw, album titles rise, and songs cascade below each cover
+          // Stage 4A (5.45 -> 6.05): Hairlines draw & album titles rise, then lock on the 3 side-by-side covers
           .fromTo(
             ".trio-divider",
             { scaleX: 0 },
             {
               scaleX: 1,
               transformOrigin: "left center",
-              stagger: 0.08,
-              duration: 0.45,
+              stagger: 0.1,
+              duration: 0.5,
               ease: "power2.out",
             },
             5.45
@@ -1118,31 +1140,36 @@ export default function LandingExperience() {
             {
               y: 0,
               opacity: 1,
-              stagger: 0.08,
-              duration: 0.45,
+              stagger: 0.1,
+              duration: 0.5,
               ease: "power3.out",
             },
             5.5
-          );
+          )
+          // Lock point 4: 3 album covers locked side-by-side before the dramatic song reveal
+          .addLabel("albums-covers", 6.1);
 
-        // Stagger every song down each column directly below its album cover
+        // Stage 4B (6.3 -> 9.1): Slow, dramatic waterfall reveal of every song in each album
         [0, 1, 2].forEach((colIdx) => {
           albumTl.fromTo(
             `.trio-col-${colIdx}-track`,
-            { y: 14, opacity: 0 },
+            { y: 18, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              stagger: 0.05,
-              duration: 0.35,
-              ease: "power2.out",
+              stagger: 0.14,
+              duration: 0.65,
+              ease: "sine.out",
             },
-            5.68 + colIdx * 0.08
+            6.3 + colIdx * 0.22
           );
         });
 
-        // Smooth hold plateau so all 3 side-by-side albums & songs stay readable
-        albumTl.to({}, { duration: 0.75 }, 6.85);
+        // Lock point 5: all songs across all 3 albums dramatically revealed & locked in
+        albumTl
+          .addLabel("albums-songs", 9.25)
+          .to({}, { duration: 0.8 }, 9.25)
+          .addLabel("albums-end", 10.05);
       }
 
       /* ================================================================
@@ -1339,8 +1366,9 @@ export default function LandingExperience() {
             },
             0.25
           )
-          .to(
+          .fromTo(
             ".hits-video-scrim",
+            { opacity: 1 },
             {
               opacity: 0.12,
               duration: 2.4,
@@ -1605,8 +1633,8 @@ export default function LandingExperience() {
             </div>
           </div>
 
-          {/* Solid rgb(0, 0, 139) Stencil Mask Plate with Giant "GENGO" Cutout */}
-          <div className="mask-svg-plate pointer-events-none absolute inset-0 z-20 will-change-transform">
+          {/* Solid Monochrome Stencil Mask Plate with Giant "GENGO" Cutout */}
+          <div className="mask-svg-plate pointer-events-none absolute inset-0 z-20">
             <svg
               className="h-full w-full"
               viewBox="0 0 1600 900"
@@ -1782,8 +1810,9 @@ export default function LandingExperience() {
             <span className="brx-history-meta font-lacquer mb-3 -rotate-2 text-lg text-[#F2EFE9]/75 sm:text-2xl">
               from brx to supafly...
             </span>
-            <h2 className="brx-history-title max-w-6xl text-[clamp(3rem,12vw,11.5rem)] font-black uppercase leading-[0.84] tracking-[-0.04em] text-white">
-              AND THE REST IS HISTORY.
+            <h2 className="brx-history-title text-[clamp(2.8rem,11.5vw,11rem)] font-black uppercase leading-[0.84] tracking-[-0.035em] text-white">
+              <span className="block whitespace-nowrap">AND THE REST</span>
+              <span className="block whitespace-nowrap">IS HISTORY.</span>
             </h2>
             <p className="brx-history-meta mt-8 text-[11px] font-bold uppercase tracking-[0.34em] text-[#F2EFE9]/60">
               THE ALBUMS ↓
