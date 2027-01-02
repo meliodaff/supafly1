@@ -271,6 +271,235 @@ const REEL_FRAMES = [
   },
 ];
 
+type GengolandCategory =
+  | "all"
+  | "apparel"
+  | "caps"
+  | "cafe"
+  | "barbers"
+  | "studio";
+
+interface GengolandOffer {
+  id: string;
+  name: string;
+  meta: string;
+  category: Exclude<GengolandCategory, "all">;
+  image: string;
+  featured?: boolean;
+  objectPosition?: string;
+}
+
+const GENGOLAND_OFFERS: GengolandOffer[] = [
+  // Featured 12 (curated 3x4 across Apparel, Caps, Café, Barbers & Studio)
+  {
+    id: "jacket1",
+    name: "Gengo Hoodie V2",
+    meta: "Main Store Exclusive",
+    category: "apparel",
+    image: "/offers/jacket1.png",
+    featured: true,
+  },
+  {
+    id: "shirt1",
+    name: "Everyday Gengo Tees",
+    meta: "Black / Navy / White",
+    category: "apparel",
+    image: "/offers/shirt1.png",
+    featured: true,
+  },
+  {
+    id: "jacket6",
+    name: "Gengo Classic Hoodie",
+    meta: "Black / Navy",
+    category: "apparel",
+    image: "/offers/jacket6.png",
+    featured: true,
+  },
+  {
+    id: "cap5",
+    name: 'Supafly Cap "OG Logo"',
+    meta: "PHP 2,300",
+    category: "caps",
+    image: "/offers/cap5.png",
+    featured: true,
+  },
+  {
+    id: "cap1",
+    name: "Gengo Cap · Royal & Black",
+    meta: "Embroidered",
+    category: "caps",
+    image: "/offers/cap1.png",
+    featured: true,
+  },
+  {
+    id: "coffee1",
+    name: "Gengo Café · Iced Coffee",
+    meta: "Open till 5 AM",
+    category: "cafe",
+    image: "/offers/coffee1.png",
+    featured: true,
+  },
+  {
+    id: "coffee2",
+    name: "Iced Matcha Latte",
+    meta: "Gengo Café",
+    category: "cafe",
+    image: "/offers/coffee2.png",
+    featured: true,
+  },
+  {
+    id: "food1",
+    name: "Stacked For Your Cravings",
+    meta: "Café Bites",
+    category: "cafe",
+    image: "/offers/food1.png",
+    featured: true,
+  },
+  {
+    id: "barber1",
+    name: "Gengo Barbers",
+    meta: "Open till 11 PM",
+    category: "barbers",
+    image: "/offers/barber1.png",
+    featured: true,
+  },
+  {
+    id: "barber2",
+    name: "Freestyle Cut & Design",
+    meta: "Gengo Barbers",
+    category: "barbers",
+    image: "/offers/barber2.png",
+    featured: true,
+  },
+  {
+    id: "barber4",
+    name: "In-Store Barber Chair",
+    meta: "West Fairview, QC",
+    category: "barbers",
+    image: "/offers/barber4.png",
+    featured: true,
+    objectPosition: "object-center",
+  },
+  {
+    id: "recording1",
+    name: "Gengo Recording Studio",
+    meta: "Booth & Sessions",
+    category: "studio",
+    image: "/offers/recording1.png",
+    featured: true,
+    objectPosition: "object-center",
+  },
+  // Additional archive offers (shown in View All or inside their category tab)
+  {
+    id: "jacket4",
+    name: "Gengo Hoodie V2 · Rack",
+    meta: "Heavyweight Fleece",
+    category: "apparel",
+    image: "/offers/jacket4.png",
+  },
+  {
+    id: "jacket2",
+    name: "Gengo V2 · Front Look",
+    meta: "Lookbook",
+    category: "apparel",
+    image: "/offers/jacket2.png",
+    objectPosition: "object-top",
+  },
+  {
+    id: "jacket3",
+    name: "Gengo V2 · Back Print",
+    meta: "Expressing Greatness",
+    category: "apparel",
+    image: "/offers/jacket3.png",
+    objectPosition: "object-top",
+  },
+  {
+    id: "jacket5",
+    name: "Wear Your Own Style",
+    meta: "Hoodie & Cap Fit",
+    category: "apparel",
+    image: "/offers/jacket5.png",
+    objectPosition: "object-top",
+  },
+  {
+    id: "cap6",
+    name: "Supafly OG Cap · Detail",
+    meta: "Raised Embroidery",
+    category: "caps",
+    image: "/offers/cap6.png",
+  },
+  {
+    id: "cap2",
+    name: "Gengo Cap · Stack",
+    meta: "Limited Drop",
+    category: "caps",
+    image: "/offers/cap2.png",
+  },
+  {
+    id: "cap3",
+    name: "Gengo Cap · Lineup",
+    meta: "Blue / Black",
+    category: "caps",
+    image: "/offers/cap3.png",
+  },
+  {
+    id: "cap4",
+    name: "Gengo Cap · Trio",
+    meta: "Main Store",
+    category: "caps",
+    image: "/offers/cap4.png",
+  },
+  {
+    id: "coffee3",
+    name: "Warm Sips · Late Nights",
+    meta: "Open till 5 AM",
+    category: "cafe",
+    image: "/offers/coffee3.png",
+  },
+  {
+    id: "food2",
+    name: "Baked Pasta & Brew Pair",
+    meta: "Open till 5 AM",
+    category: "cafe",
+    image: "/offers/food2.png",
+  },
+  {
+    id: "barber3",
+    name: "Precision In Every Detail",
+    meta: "Open till 11 PM",
+    category: "barbers",
+    image: "/offers/barber3.png",
+    objectPosition: "object-top",
+  },
+];
+
+const GENGOLAND_TABS: { id: GengolandCategory; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "apparel", label: "Apparel" },
+  { id: "caps", label: "Caps" },
+  { id: "cafe", label: "Café" },
+  { id: "barbers", label: "Barbers" },
+  { id: "studio", label: "Studio" },
+];
+
+const GENGOLAND_LEFT_LIST: { label: string; category: GengolandCategory }[] = [
+  { label: "Hoodies", category: "apparel" },
+  { label: "Everyday Tees", category: "apparel" },
+  { label: "Gengo Caps", category: "caps" },
+  { label: "Supafly OG Cap", category: "caps" },
+  { label: "Outerwear", category: "apparel" },
+  { label: "Main Store Drops", category: "all" },
+];
+
+const GENGOLAND_RIGHT_LIST: { label: string; category: GengolandCategory }[] = [
+  { label: "Gengo Café", category: "cafe" },
+  { label: "Iced Matcha & Coffee", category: "cafe" },
+  { label: "Late-Night Cravings", category: "cafe" },
+  { label: "Gengo Barbers", category: "barbers" },
+  { label: "Freestyle Cuts", category: "barbers" },
+  { label: "Recording Studio", category: "studio" },
+];
+
 export default function LandingExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -279,8 +508,62 @@ export default function LandingExperience() {
   const albumSectionRef = useRef<HTMLElement>(null);
   const albumTrackRef = useRef<HTMLDivElement>(null);
   const hitsSectionRef = useRef<HTMLElement>(null);
+  const venturesSectionRef = useRef<HTMLElement>(null);
+  const gengolandSectionRef = useRef<HTMLElement>(null);
+  const gengolandHeroStageRef = useRef<HTMLDivElement>(null);
+  const gengolandCollectionRef = useRef<HTMLDivElement>(null);
   const reelSectionRef = useRef<HTMLElement>(null);
   const reelTrackRef = useRef<HTMLDivElement>(null);
+  const [gengolandCategory, setGengolandCategory] =
+    useState<GengolandCategory>("all");
+  const [showAllOffers, setShowAllOffers] = useState(false);
+  const [lightboxOffer, setLightboxOffer] = useState<GengolandOffer | null>(
+    null
+  );
+
+  // Animate Exclusive Collection images themselves (curtain wipe + zoom settle) on scroll & filter switch
+  useEffect(() => {
+    const container = gengolandCollectionRef.current;
+    if (!container) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const imgs = container.querySelectorAll<HTMLElement>(".gengoland-offer-img");
+    if (!imgs.length) return;
+
+    const ctx = gsap.context(() => {
+      const rect = container.getBoundingClientRect();
+      const alreadyInView = rect.top < window.innerHeight * 0.92;
+
+      gsap.fromTo(
+        imgs,
+        {
+          clipPath: "inset(18% 0% 0% 0%)",
+          scale: 1.18,
+          opacity: 0.45,
+        },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          scale: 1,
+          opacity: 1,
+          duration: 0.72,
+          stagger: 0.045,
+          ease: "power3.out",
+          clearProps: "clipPath,transform,opacity",
+          ...(alreadyInView
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: container,
+                  start: "top 85%",
+                  once: true,
+                },
+              }),
+        }
+      );
+    }, container);
+
+    return () => ctx.revert();
+  }, [gengolandCategory, showAllOffers]);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeHeroVideo, setActiveHeroVideo] = useState(0);
   const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -1634,11 +1917,12 @@ export default function LandingExperience() {
 
         albumTl.addLabel("album-start", 0);
 
-        // Stage 1 (0.0 -> 1.0): Bakasakali locks into its iconic center poster stance
+        // Stage 1 (0.0 -> 1.0): Bakasakali launches massively from far bottom-left off-screen
+        // (100% hidden before scrolling starts) and slams into its center poster stance
         albumTl
           .fromTo(
             ".album-slide-0-title",
-            { scale: 0.84, letterSpacing: "-0.06em", xPercent: 0, yPercent: 10, opacity: 0.4 },
+            { scale: 0.84, letterSpacing: "-0.06em", xPercent: 0, yPercent: 10, opacity: 0 },
             {
               scale: 1.14,
               letterSpacing: "0.02em",
@@ -1661,31 +1945,37 @@ export default function LandingExperience() {
               duration: 0.6,
               ease: "power3.out",
             },
-            0.06
+            0.08
           )
           .fromTo(
             covers[0],
             {
-              x: () => centerX(0),
-              y: () => centerY(0) + section.clientHeight * 0.36,
-              scale: () => heroScale(0) * 0.76,
-              rotate: -4,
+              x: () => centerX(0) - section.clientWidth * 0.9,
+              y: () => centerY(0) + section.clientHeight * 1.15,
+              scale: () => heroScale(0) * 2.35,
+              rotate: -22,
             },
             {
               x: () => centerX(0),
               y: () => centerY(0),
               scale: () => heroScale(0),
               rotate: 0,
-              duration: 0.95,
-              ease: "power2.out",
+              duration: 0.98,
+              ease: "power3.out",
             },
-            0.05
+            0.02
+          )
+          .fromTo(
+            covers[0],
+            { opacity: 0 },
+            { opacity: 1, duration: 0.26, ease: "power2.out" },
+            0.02
           )
           .fromTo(
             ".album-slide-0-aura",
             { scale: 0.6, opacity: 0 },
             { scale: 1.3, opacity: 0.85, duration: 0.9, ease: "none" },
-            0.1
+            0.12
           )
           .fromTo(
             ".album-slide-0-meta",
@@ -2269,6 +2559,317 @@ export default function LandingExperience() {
             },
           });
         }
+      }
+
+      /* ================================================================
+         04A. VENTURES BRIDGE — "WHILE BEING A MUSIC ARTIST..."
+         Massive pinned scroll choreography: sweeps from opposite sides & foreground scale,
+         holds dead-center, then splits apart into Gengoland Main Store
+      ================================================================ */
+      if (venturesSectionRef.current) {
+        const venturesTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: venturesSectionRef.current,
+            start: "top top",
+            end: "+=175%",
+            pin: true,
+            scrub: 1.1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        venturesTl
+          .fromTo(
+            ".ventures-kicker",
+            { xPercent: -45, y: -110, scale: 1.45, rotate: -14, opacity: 0 },
+            {
+              xPercent: 0,
+              y: 0,
+              scale: 1,
+              rotate: -2,
+              opacity: 1,
+              duration: 0.65,
+              ease: "power3.out",
+            },
+            0
+          )
+          .fromTo(
+            ".ventures-line-1",
+            { xPercent: -95, scale: 1.45, skewX: -12, opacity: 0 },
+            {
+              xPercent: 0,
+              scale: 1,
+              skewX: 0,
+              opacity: 1,
+              duration: 0.78,
+              ease: "power3.out",
+            },
+            0.05
+          )
+          .fromTo(
+            ".ventures-line-2",
+            { xPercent: 95, scale: 1.45, skewX: 12, opacity: 0 },
+            {
+              xPercent: 0,
+              scale: 1,
+              skewX: 0,
+              opacity: 1,
+              duration: 0.78,
+              ease: "power3.out",
+            },
+            0.14
+          )
+          .fromTo(
+            ".ventures-line-3",
+            { scale: 2.25, yPercent: 110, letterSpacing: "0.2em", opacity: 0 },
+            {
+              scale: 1,
+              yPercent: 0,
+              letterSpacing: "-0.04em",
+              opacity: 1,
+              duration: 0.85,
+              ease: "power3.out",
+            },
+            0.22
+          )
+          .fromTo(
+            ".ventures-meta",
+            { y: 65, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              stagger: 0.12,
+              duration: 0.55,
+              ease: "power3.out",
+            },
+            0.55
+          )
+          // Dramatic split-apart exit as user moves into Gengoland Main Store
+          .to(
+            ".ventures-line-1",
+            { xPercent: -40, opacity: 0, duration: 0.45, ease: "power2.in" },
+            1.45
+          )
+          .to(
+            ".ventures-line-2",
+            { xPercent: 40, opacity: 0, duration: 0.45, ease: "power2.in" },
+            1.45
+          )
+          .to(
+            ".ventures-line-3",
+            { scale: 1.35, yPercent: -24, opacity: 0, duration: 0.48, ease: "power2.in" },
+            1.45
+          )
+          .to(
+            ".ventures-kicker, .ventures-meta",
+            { y: -36, opacity: 0, duration: 0.4, ease: "power2.in" },
+            1.42
+          );
+      }
+
+      /* ================================================================
+         04B. GENGOLAND — FLAGSHIP STOREFRONT (inspo: public/offers/inspo/inspo1.png)
+         Pinned assembly: every piece of the storefront hero flies in from a different side
+         and angle as the user scrolls down until the whole layout locks cleanly together,
+         followed by opposing corner assembly on the 50/50 split lookbook panels
+      ================================================================ */
+      if (gengolandSectionRef.current) {
+        if (gengolandHeroStageRef.current) {
+          const heroAssembleTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: gengolandHeroStageRef.current,
+              start: "top top",
+              end: "+=155%",
+              pin: true,
+              scrub: 1.1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          heroAssembleTl
+            // Top storefront bar drops straight down from above
+            .fromTo(
+              ".gengoland-topbar",
+              { yPercent: -135, opacity: 0 },
+              { yPercent: 0, opacity: 1, duration: 0.72, ease: "power3.out" },
+              0.05
+            )
+            // Studio hoodie hero image itself: starts 100% hidden (closed center curtain),
+            // then expands razor-sharp outward as the user scrolls down
+            .fromTo(
+              ".gengoland-hero-media",
+              {
+                clipPath: "inset(50% 50% 50% 50%)",
+              },
+              {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.96,
+                ease: "power3.inOut",
+              },
+              0.04
+            )
+            .fromTo(
+              ".gengoland-hero-img",
+              {
+                scale: 1.28,
+                yPercent: -5,
+              },
+              {
+                scale: 1,
+                yPercent: 0,
+                duration: 1.0,
+                ease: "power3.out",
+              },
+              0.04
+            )
+            // Eyebrow tag glides diagonally from top-left
+            .fromTo(
+              ".gengoland-hero-eyebrow",
+              { x: -140, y: -70, rotate: -7, opacity: 0 },
+              {
+                x: 0,
+                y: 0,
+                rotate: 0,
+                opacity: 1,
+                duration: 0.75,
+                ease: "power3.out",
+              },
+              0.12
+            )
+            // "Gengoland" sweeps in from far bottom-left at a steep angle
+            .fromTo(
+              ".gengoland-hero-word-1",
+              { xPercent: -85, yPercent: 65, rotate: -11, scale: 1.24, opacity: 0 },
+              {
+                xPercent: 0,
+                yPercent: 0,
+                rotate: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.9,
+                ease: "power3.out",
+              },
+              0.1
+            )
+            // "Main Store" sweeps in from far bottom-right at an opposing angle
+            .fromTo(
+              ".gengoland-hero-word-2",
+              { xPercent: 85, yPercent: 95, rotate: 11, scale: 1.24, opacity: 0 },
+              {
+                xPercent: 0,
+                yPercent: 0,
+                rotate: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.92,
+                ease: "power3.out",
+              },
+              0.18
+            )
+            // Store address & hours rise from straight below
+            .fromTo(
+              ".gengoland-hero-desc",
+              { y: 120, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
+              0.32
+            )
+            // "Explore now" CTA swings in from far right at a tilted angle
+            .fromTo(
+              ".gengoland-hero-cta",
+              { x: 240, y: 80, rotate: 15, scale: 0.72, opacity: 0 },
+              {
+                x: 0,
+                y: 0,
+                rotate: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.85,
+                ease: "power3.out",
+              },
+              0.24
+            )
+            // Gentle continuous zoom breathe on the hero image during the settled hold
+            .to(
+              ".gengoland-hero-img",
+              { scale: 1.05, duration: 0.35, ease: "none" },
+              1.08
+            );
+        }
+
+        // Band 3: 50/50 split panels assemble + opposing vertical curtain wipes & zoom parallax on the images themselves
+        const splitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".gengoland-split-row",
+            start: "top 95%",
+            end: "bottom 35%",
+            scrub: 1.1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        splitTl
+          .fromTo(
+            ".gengoland-split-left",
+            { xPercent: -28, yPercent: 14, rotate: -5, opacity: 0 },
+            {
+              xPercent: 0,
+              yPercent: 0,
+              rotate: 0,
+              opacity: 1,
+              duration: 0.75,
+              ease: "power3.out",
+            },
+            0
+          )
+          .fromTo(
+            ".gengoland-split-right",
+            { xPercent: 28, yPercent: -14, rotate: 5, opacity: 0 },
+            {
+              xPercent: 0,
+              yPercent: 0,
+              rotate: 0,
+              opacity: 1,
+              duration: 0.75,
+              ease: "power3.out",
+            },
+            0.06
+          )
+          .fromTo(
+            ".gengoland-split-img-left",
+            { clipPath: "inset(100% 0% 0% 0%)", scale: 1.34, yPercent: 10 },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              scale: 1,
+              yPercent: -4,
+              duration: 1.1,
+              ease: "power2.out",
+            },
+            0.04
+          )
+          .fromTo(
+            ".gengoland-split-img-right",
+            { clipPath: "inset(0% 0% 100% 0%)", scale: 1.34, yPercent: -10 },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              scale: 1,
+              yPercent: 4,
+              duration: 1.1,
+              ease: "power2.out",
+            },
+            0.1
+          )
+          .fromTo(
+            ".gengoland-left-item",
+            { x: -55, opacity: 0 },
+            { x: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
+            0.48
+          )
+          .fromTo(
+            ".gengoland-right-item",
+            { x: 55, opacity: 0 },
+            { x: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
+            0.48
+          );
       }
 
       /* ================================================================
@@ -3133,6 +3734,421 @@ export default function LandingExperience() {
         </section>
 
         {/* ================================================================
+            SECTION 04A — VENTURES BRIDGE (MUSIC ARTIST -> BUSINESS VENTURES)
+            Full-screen pinned monochrome typographic transition from Hit Songs into Gengoland
+        ================================================================ */}
+        <section
+          id="ventures"
+          ref={venturesSectionRef}
+          className="relative flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden border-t border-white/12 bg-black px-5 py-24 text-center text-[#F2EFE9] sm:px-12 motion-reduce:h-auto motion-reduce:py-36"
+        >
+          <div className="ventures-stage flex flex-col items-center will-change-transform">
+            <span className="ventures-kicker font-lacquer mb-4 inline-block -rotate-2 text-lg text-[#F2EFE9]/75 will-change-transform sm:mb-5 sm:text-3xl">
+              while being a music artist...
+            </span>
+
+            <h2 className="flex flex-col items-center text-[clamp(1.85rem,8.4vw,8rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] text-[#F2EFE9]">
+              <span className="ventures-line-1 inline-block whitespace-nowrap will-change-transform">
+                SUPAFLY ALSO STEPPED
+              </span>
+              <span className="ventures-line-2 inline-block whitespace-nowrap text-[#F2EFE9]/35 will-change-transform">
+                INTO MULTIPLE
+              </span>
+              <span className="ventures-line-3 inline-block whitespace-nowrap text-white will-change-transform">
+                BUSINESS VENTURES.
+              </span>
+            </h2>
+
+            <p className="ventures-meta mt-6 max-w-xl text-xs leading-relaxed text-[#F2EFE9]/65 sm:mt-8 sm:text-base">
+              Beyond the mic — streetwear drops, late-night coffee, barbershop
+              chairs, and an in-house recording studio all brought together
+              under one roof.
+            </p>
+
+            <p className="ventures-meta mt-8 font-mono text-[10px] font-bold uppercase tracking-[0.32em] text-[#F2EFE9]/55 sm:mt-10 sm:text-[11px]">
+              GENGOLAND MAIN STORE ↓
+            </p>
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 04B — GENGOLAND MAIN STORE PH (inspo: offers/inspo/inspo1.png)
+            Pinned assembly hero · 50/50 split banners · Frameless 4-col collection
+        ================================================================ */}
+        <section
+          id="gengoland"
+          ref={gengolandSectionRef}
+          className="relative w-full overflow-x-clip bg-black text-[#F2EFE9]"
+        >
+          {/* Pinned Opening Stage: Top Storefront Bar + Full-Bleed Hero (starts on pure black) */}
+          <div
+            ref={gengolandHeroStageRef}
+            className="relative flex h-[100svh] w-full flex-col overflow-hidden bg-black motion-reduce:h-auto"
+          >
+            {/* Band 1: Minimal Editorial Storefront Top Bar */}
+            <div className="gengoland-topbar relative z-20 flex shrink-0 items-stretch justify-between border-b border-black/10 bg-white will-change-transform">
+              <div className="flex items-center px-5 py-3.5 sm:px-8 lg:px-12">
+                <span className="text-lg font-black uppercase tracking-[-0.03em] text-[#111111] sm:text-xl">
+                  Gengoland
+                </span>
+              </div>
+
+              <nav
+                aria-label="Gengoland categories"
+                className="hidden items-center gap-4 text-[11px] font-medium tracking-[0.04em] text-[#111111]/70 md:flex lg:gap-6"
+              >
+                {GENGOLAND_TABS.map((tab, idx) => (
+                  <div key={tab.id} className="flex items-center gap-4 lg:gap-6">
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-black/20">
+                        |
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGengolandCategory(tab.id);
+                        if (tab.id !== "all") setShowAllOffers(true);
+                        gengolandCollectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }}
+                      className={`cursor-pointer transition-colors hover:text-black ${
+                        gengolandCategory === tab.id
+                          ? "font-bold text-black underline underline-offset-4"
+                          : ""
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  </div>
+                ))}
+              </nav>
+
+              <div className="flex items-stretch">
+                <span className="hidden items-center px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-black/55 xl:flex">
+                  62 Regalado Ave, QC · Till 5 AM
+                </span>
+                <button
+                  type="button"
+                  aria-label="Jump to Exclusive Collection"
+                  onClick={() => {
+                    gengolandCollectionRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
+                  className="flex w-12 cursor-pointer items-center justify-center bg-[#161616] text-white transition-opacity hover:opacity-85 sm:w-14"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 8h12l-1 12H7L6 8Z" />
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Band 2: Full-Bleed Architectural Studio Hero (mirrors Dalenga wear hero) */}
+            <div className="relative flex flex-1 w-full flex-col justify-end overflow-hidden bg-black">
+              {/* Studio Hoodie Backdrop */}
+              <div className="gengoland-hero-media pointer-events-none absolute inset-0 overflow-hidden will-change-transform">
+                <div className="gengoland-hero-img relative h-full w-full will-change-transform">
+                  <Image
+                    src={assetUrl("/offers/jacket1.png")}
+                    alt="Gengo Hoodie V2 exclusively at Gengoland Main Store PH"
+                    fill
+                    sizes="100vw"
+                    className="object-cover object-center sm:object-[58%_46%]"
+                  />
+                </div>
+                {/* Soft editorial vignette for effortless left/right text legibility */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#D5D5D7]/85 via-[#D5D5D7]/25 to-transparent sm:via-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#D5D5D7]/75 via-transparent to-transparent sm:from-transparent"
+                />
+              </div>
+
+              {/* Bottom-Left Headline + Subcopy · Bottom-Right Sharp Black Explore CTA */}
+              <div className="relative z-10 flex w-full flex-col justify-end gap-6 px-5 pb-8 pt-20 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-12 lg:px-14 lg:pb-16">
+                <div className="max-w-lg">
+                  <p className="gengoland-hero-eyebrow font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-black/60 will-change-transform sm:text-[11px]">
+                    05 / 06 · MAIN STORE PH
+                  </p>
+                  <h2 className="mt-2 text-[clamp(2.8rem,7.2vw,6.2rem)] font-black leading-[0.88] tracking-[-0.04em] text-[#111111]">
+                    <span className="gengoland-hero-word-1 block will-change-transform">
+                      Gengoland
+                    </span>
+                    <span className="gengoland-hero-word-2 block will-change-transform">
+                      Main Store
+                    </span>
+                  </h2>
+                  <p className="gengoland-hero-desc mt-3 max-w-sm text-xs leading-relaxed text-[#111111]/75 will-change-transform sm:mt-4 sm:text-sm">
+                    Clothing drops, Gengo Café, Gengo Barbers, and Recording
+                    Studio — all at 62 Regalado Avenue, West Fairview, Quezon
+                    City.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    gengolandCollectionRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
+                  className="gengoland-hero-cta w-fit shrink-0 cursor-pointer bg-[#161616] px-7 py-3.5 text-xs font-semibold tracking-[0.06em] text-[#F2EFE9] will-change-transform transition-opacity hover:opacity-85 sm:px-9 sm:py-4 sm:text-sm"
+                >
+                  Explore now
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Band 3: Seamless 50/50 Split Studio Panels with Outer-Edge Category Lists */}
+          <div className="gengoland-split-row grid grid-cols-1 overflow-hidden bg-black md:grid-cols-2">
+            {/* Left 50%: Apparel & Caps Lookbook + Left-Edge List */}
+            <div className="gengoland-split-left relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
+              <div className="gengoland-split-img-left relative h-full w-full will-change-transform">
+                <Image
+                  src={assetUrl("/offers/jacket3.png")}
+                  alt="Gengo Hoodie V2 Back Print — Expressing Greatness"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#E4E4E6]/85 via-transparent to-transparent"
+              />
+              <ul className="absolute top-6 left-5 z-10 flex flex-col items-start gap-1.5 sm:top-8 sm:left-8 lg:top-10 lg:left-10">
+                {GENGOLAND_LEFT_LIST.map((item) => (
+                  <li key={item.label} className="gengoland-left-item">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGengolandCategory(item.category);
+                        setShowAllOffers(true);
+                        gengolandCollectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }}
+                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/85 transition-all hover:translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Right 50%: Flagship Experiences Lookbook + Right-Edge List */}
+            <div className="gengoland-split-right relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
+              <div className="gengoland-split-img-right relative h-full w-full will-change-transform">
+                <Image
+                  src={assetUrl("/offers/jacket2.png")}
+                  alt="Gengo Hoodie V2 Front Lookbook at Gengoland Main Store PH"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#DCDCDD]/85 via-transparent to-transparent"
+              />
+              <ul className="absolute top-6 right-5 z-10 flex flex-col items-end gap-1.5 text-right sm:top-8 sm:right-8 lg:top-10 lg:right-10">
+                {GENGOLAND_RIGHT_LIST.map((item) => (
+                  <li key={item.label} className="gengoland-right-item">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGengolandCategory(item.category);
+                        setShowAllOffers(true);
+                        gengolandCollectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }}
+                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/85 transition-all hover:-translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Band 4: Exclusive Collection — Full-Width Crisp White Editorial Grid (Zero Cards) */}
+          <div
+            ref={gengolandCollectionRef}
+            className="w-full scroll-mt-6 bg-white text-[#111111]"
+          >
+            <div className="mx-auto w-full max-w-[1440px] px-5 py-14 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+              {/* Header Row (mirrors Exclusive Collection + View All) */}
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#111111] sm:text-3xl lg:text-4xl">
+                    Exclusive Collection
+                  </h3>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/55 sm:text-[13px]">
+                    {GENGOLAND_TABS.map((tab) => {
+                      const isActive = gengolandCategory === tab.id;
+                      return (
+                        <button
+                          key={`filter-${tab.id}`}
+                          type="button"
+                          onClick={() => {
+                            setGengolandCategory(tab.id);
+                            if (tab.id !== "all") setShowAllOffers(true);
+                          }}
+                          className={`cursor-pointer pb-0.5 transition-colors hover:text-black ${
+                            isActive
+                              ? "border-b border-black font-semibold text-black"
+                              : ""
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {gengolandCategory === "all" ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllOffers((prev) => !prev)}
+                    className="w-fit cursor-pointer border-b border-black pb-0.5 text-xs font-semibold tracking-[0.02em] text-[#111111] transition-opacity hover:opacity-60 sm:text-sm"
+                  >
+                    {showAllOffers
+                      ? "Show Featured"
+                      : `View All (${GENGOLAND_OFFERS.length})`}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGengolandCategory("all");
+                      setShowAllOffers(false);
+                    }}
+                    className="w-fit cursor-pointer border-b border-black pb-0.5 text-xs font-semibold tracking-[0.02em] text-[#111111] transition-opacity hover:opacity-60 sm:text-sm"
+                  >
+                    View All ({GENGOLAND_OFFERS.length})
+                  </button>
+                )}
+              </div>
+
+              {/* Frameless 4-Column Product & Space Grid */}
+              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+                {GENGOLAND_OFFERS.filter((offer) => {
+                  if (gengolandCategory !== "all") {
+                    return offer.category === gengolandCategory;
+                  }
+                  return showAllOffers ? true : Boolean(offer.featured);
+                }).map((offer) => (
+                  <figure key={offer.id} className="group flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOffer(offer)}
+                      className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[#F2F2F0] text-left"
+                    >
+                      <div className="gengoland-offer-img relative h-full w-full will-change-transform">
+                        <Image
+                          src={assetUrl(offer.image)}
+                          alt={offer.name}
+                          fill
+                          sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 24vw"
+                          className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] ${
+                            offer.objectPosition ?? "object-center"
+                          }`}
+                        />
+                      </div>
+                    </button>
+                    <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 text-[11px] sm:text-xs">
+                      <span className="truncate font-semibold text-[#111111]">
+                        {offer.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] text-black/55 sm:text-[11px]">
+                        {offer.meta}
+                      </span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+
+              {/* Clean Store Info Footer + Bridge into The Collective */}
+              <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-black/12 pt-6 text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 sm:mt-20 sm:flex-row sm:items-center sm:text-xs">
+                <span>
+                  62 Regalado Avenue, West Fairview, Quezon City · Store &amp;
+                  Café till 5 AM · Barbers till 11 PM
+                </span>
+                <span className="shrink-0 text-black">THE COLLECTIVE ↓</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Minimal Lightbox for Full Poster / Product Inspection */}
+          {lightboxOffer && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightboxOffer.name}
+              onClick={() => setLightboxOffer(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-5 backdrop-blur-xs sm:p-10"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative flex max-h-[90svh] w-full max-w-2xl flex-col items-center"
+              >
+                <div className="mb-3 flex w-full items-center justify-between text-xs uppercase tracking-[0.2em] text-[#F2EFE9]">
+                  <span className="truncate font-bold">
+                    {lightboxOffer.name} ·{" "}
+                    <span className="font-mono font-normal text-[#F2EFE9]/65">
+                      {lightboxOffer.meta}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOffer(null)}
+                    className="ml-4 shrink-0 cursor-pointer border-b border-white/60 pb-0.5 font-mono text-[11px] text-white transition-opacity hover:opacity-65"
+                  >
+                    Close ✕
+                  </button>
+                </div>
+                <div className="relative aspect-[4/5] max-h-[80svh] w-full overflow-hidden bg-black">
+                  <Image
+                    src={assetUrl(lightboxOffer.image)}
+                    alt={lightboxOffer.name}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 672px"
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================
             SECTION 05 — HORIZONTAL CINEMA REEL + FINALE (inspo/image copy 2.png)
             Colossal scrolling headline · Raw frameless photos · Handwritten Lacquer notes
         ================================================================ */}
@@ -3206,7 +4222,7 @@ export default function LandingExperience() {
                 This part hit different...
               </span>
               <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#F2EFE9]/60 sm:mt-4 sm:text-xs sm:tracking-[0.28em]">
-                05 / 05 · THE COLLECTIVE
+                06 / 06 · THE COLLECTIVE
               </p>
             </div>
 
