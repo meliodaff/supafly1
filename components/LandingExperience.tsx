@@ -1891,7 +1891,7 @@ export default function LandingExperience() {
             start: "top top",
             end: () => (isMobileViewport() ? "+=165%" : "+=230%"),
             pin: true,
-            scrub: isMobileViewport() ? 0.75 : 1,
+            scrub: isMobileViewport() ? 1.25 : 1.15,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               if (!gengoVideoStartedRef.current && self.progress >= 0) {
@@ -1985,7 +1985,7 @@ export default function LandingExperience() {
             start: "top top",
             end: () => (window.innerWidth < 768 ? "+=310%" : "+=460%"),
             pin: true,
-            scrub: window.innerWidth < 768 ? 0.85 : 1.2,
+            scrub: window.innerWidth < 768 ? 1.25 : 1.2,
             invalidateOnRefresh: true,
             onEnter: () => {
               brxInZoneRef.current = true;
@@ -2834,7 +2834,7 @@ export default function LandingExperience() {
             start: "top top",
             end: () => (window.innerWidth < 768 ? "+=120%" : "+=175%"),
             pin: true,
-            scrub: window.innerWidth < 768 ? 0.8 : 1.1,
+            scrub: window.innerWidth < 768 ? 1.25 : 1.2,
             invalidateOnRefresh: true,
           },
         });
@@ -2960,7 +2960,7 @@ export default function LandingExperience() {
             end: () =>
               `+=${getScrollDistance() + window.innerHeight * (window.innerWidth < 768 ? 0.35 : 0.6)}`,
             pin: true,
-            scrub: window.innerWidth < 768 ? 0.75 : 1,
+            scrub: window.innerWidth < 768 ? 1.25 : 1.15,
             invalidateOnRefresh: true,
             onEnter: () => {
               outroInZoneRef.current = true;
@@ -2989,7 +2989,7 @@ export default function LandingExperience() {
               start: "top top",
               end: () =>
                 `+=${getScrollDistance() + window.innerHeight * (window.innerWidth < 768 ? 0.35 : 0.6)}`,
-              scrub: window.innerWidth < 768 ? 0.75 : 1,
+              scrub: window.innerWidth < 768 ? 1.25 : 1.15,
               invalidateOnRefresh: true,
             },
           }
@@ -3017,6 +3017,137 @@ export default function LandingExperience() {
         });
       }
     }, root);
+
+    // Velocity-capped, silky smooth wheel/trackpad scroll limiter
+    // Registered AFTER attachStepScrollLock so Hit Songs step-locking always takes priority
+    {
+      let isWheelDriven = false;
+      let currentY = window.scrollY;
+      let targetY = window.scrollY;
+      const WHEEL_MULTIPLIER = 0.5;
+      const MAX_EVENT_DELTA = 58; // px cap per wheel event
+      const MAX_LOOKAHEAD = 320; // cap backlog so fast flicks settle promptly
+      const MAX_SPEED_PX_PER_SEC = 780; // hard max glide velocity (slow & controlled)
+      const DAMPING = 5.0; // smooth exponential easing rate
+
+      const cancelSmoothWheel = () => {
+        isWheelDriven = false;
+        currentY = window.scrollY;
+        targetY = window.scrollY;
+      };
+
+      const getMaxScroll = () =>
+        Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+
+      const onSmoothWheel = (e: WheelEvent) => {
+        if (e.defaultPrevented || sharedTransitioning || e.ctrlKey) {
+          cancelSmoothWheel();
+          return;
+        }
+        // Ignore predominantly horizontal trackpad swipes or open lightbox modals
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (document.querySelector('[role="dialog"]')) return;
+
+        let rawDelta = e.deltaY;
+        if (e.deltaMode === 1) rawDelta *= 32;
+        else if (e.deltaMode === 2) rawDelta *= window.innerHeight;
+        if (Math.abs(rawDelta) < 0.5) return;
+
+        e.preventDefault();
+
+        const scaled = Math.max(
+          -MAX_EVENT_DELTA,
+          Math.min(MAX_EVENT_DELTA, rawDelta * WHEEL_MULTIPLIER)
+        );
+
+        if (!isWheelDriven) {
+          currentY = window.scrollY;
+          targetY = currentY;
+          isWheelDriven = true;
+        }
+
+        const maxScroll = getMaxScroll();
+        const nextTarget = targetY + scaled;
+        const clampedToLookahead = Math.max(
+          currentY - MAX_LOOKAHEAD,
+          Math.min(currentY + MAX_LOOKAHEAD, nextTarget)
+        );
+        targetY = Math.max(0, Math.min(maxScroll, clampedToLookahead));
+      };
+
+      const onTick = (_time: number, deltaTime: number) => {
+        if (!isWheelDriven) return;
+        if (sharedTransitioning) {
+          cancelSmoothWheel();
+          return;
+        }
+
+        const dt = Math.min(Math.max(deltaTime / 1000, 0.001), 0.05);
+        const maxScroll = getMaxScroll();
+        targetY = Math.max(0, Math.min(maxScroll, targetY));
+
+        const diff = targetY - currentY;
+        if (Math.abs(diff) < 0.35) {
+          currentY = targetY;
+          window.scrollTo({
+            top: currentY,
+            behavior: "instant" as ScrollBehavior,
+          });
+          ScrollTrigger.update();
+          isWheelDriven = false;
+          return;
+        }
+
+        const alpha = 1 - Math.exp(-DAMPING * dt);
+        const rawStep = diff * alpha;
+        const maxStep = MAX_SPEED_PX_PER_SEC * dt;
+        const step = Math.max(-maxStep, Math.min(maxStep, rawStep));
+        currentY = Math.max(0, Math.min(maxScroll, currentY + step));
+
+        window.scrollTo({
+          top: currentY,
+          behavior: "instant" as ScrollBehavior,
+        });
+        ScrollTrigger.update();
+      };
+
+      const onCancelKey = (e: KeyboardEvent) => {
+        if (
+          e.key === "ArrowDown" ||
+          e.key === "ArrowUp" ||
+          e.key === "PageDown" ||
+          e.key === "PageUp" ||
+          e.key === "Home" ||
+          e.key === "End" ||
+          e.key === " "
+        ) {
+          cancelSmoothWheel();
+        }
+      };
+
+      gsap.ticker.add(onTick);
+      window.addEventListener("wheel", onSmoothWheel, { passive: false });
+      window.addEventListener("pointerdown", cancelSmoothWheel, {
+        passive: true,
+      });
+      window.addEventListener("touchstart", cancelSmoothWheel, {
+        passive: true,
+      });
+      window.addEventListener("keydown", onCancelKey, { passive: true });
+      window.addEventListener("resize", cancelSmoothWheel, { passive: true });
+
+      cleanupLockFns.push(() => {
+        gsap.ticker.remove(onTick);
+        window.removeEventListener("wheel", onSmoothWheel);
+        window.removeEventListener("pointerdown", cancelSmoothWheel);
+        window.removeEventListener("touchstart", cancelSmoothWheel);
+        window.removeEventListener("keydown", onCancelKey);
+        window.removeEventListener("resize", cancelSmoothWheel);
+      });
+    }
 
     return () => {
       cleanupLockFns.forEach((fn) => fn());
