@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Flip } from "gsap/Flip";
 import { assetUrl, mediaUrl } from "@/lib/assets";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, Flip);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const HERO_VIDEOS = [
   mediaUrl("/videos/01.mp4"),
@@ -22,6 +26,9 @@ const GENGO_VIDEOS = [
 
 const GENGO_POSTER = mediaUrl("/videos/gtfa/3-poster.webp");
 
+const BRX_YOUTUBE_URL =
+  "https://www.youtube.com/watch?v=5C5Wsvyhius&list=RD5C5Wsvyhius&start_radio=1";
+
 interface AlbumTrack {
   num: string;
   title: string;
@@ -35,6 +42,8 @@ interface AlbumEntry {
   year: string;
   subtitle: string;
   cover: string;
+  spotifyUrl: string;
+  youtubeUrl: string;
   tracks: AlbumTrack[];
 }
 
@@ -46,6 +55,9 @@ const ALBUMS: AlbumEntry[] = [
     year: "2022",
     subtitle: "Greenhouse Records · Official Album",
     cover: assetUrl("/albumCover/bakasakali.webp"),
+    spotifyUrl: "https://open.spotify.com/album/4F0xWQp1daB1Og4n2fJz7R",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=YCvfbtMHgXU&list=PL6R3M5Za_IvCszVSjWc7xD8QVgxT1VEx-",
     tracks: [
       { num: "01", title: "Intro" },
       { num: "02", title: "Aking Pangarap" },
@@ -72,6 +84,9 @@ const ALBUMS: AlbumEntry[] = [
     year: "2023",
     subtitle: "Because & Supafly · Official Album",
     cover: assetUrl("/albumCover/8.webp"),
+    spotifyUrl: "https://open.spotify.com/album/3OzNqMUUafmNqDViXL5srP",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=AUFjN6e-aX4&list=RDAUFjN6e-aX4&start_radio=1",
     tracks: [
       { num: "01", title: "Eight", feat: "feat. Because" },
       { num: "02", title: "Wassup!", feat: "feat. Because" },
@@ -90,6 +105,9 @@ const ALBUMS: AlbumEntry[] = [
     year: "2025",
     subtitle: "Greenhouse Records · Official Album",
     cover: assetUrl("/albumCover/G10C.webp"),
+    spotifyUrl: "https://open.spotify.com/album/30KVpUXf99iepc3rzphB3Q",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=ARjQBQVFFT4&list=PLRrrUQQ2QAewModY-x3KIKIWETObovl3S",
     tracks: [
       { num: "01", title: "PICKY", feat: "feat. Awie" },
       { num: "02", title: "LOOT", feat: "feat. Hellmerry & BRX" },
@@ -158,6 +176,8 @@ interface HitSong {
   subtitle?: string;
   year: string;
   video?: string;
+  spotifyUrl: string;
+  youtubeUrl: string;
 }
 
 const HIT_SONGS: HitSong[] = [
@@ -166,6 +186,9 @@ const HIT_SONGS: HitSong[] = [
     title: "ANSWER THE G",
     streams: "~92.4M streams",
     year: "2024",
+    spotifyUrl: "https://open.spotify.com/track/3NWDg62FEwwuQbTAiTIbjb",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=i1eKXGmfT4U&list=RDi1eKXGmfT4U&start_radio=1",
   },
   {
     index: "02",
@@ -173,6 +196,9 @@ const HIT_SONGS: HitSong[] = [
     streams: "~74.5M streams",
     subtitle: "Among the fastest-climbing daily tracks",
     year: "2024",
+    spotifyUrl: "https://open.spotify.com/track/0G7VcKiUxvZwira1TvYOh4",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=xi06DWAxxlY&list=RDxi06DWAxxlY&start_radio=1",
   },
   {
     index: "03",
@@ -181,6 +207,9 @@ const HIT_SONGS: HitSong[] = [
     subtitle: "feat. Gat Putch, Gaspari, OG CRY, Ghoti Scale & Sica",
     year: "2025",
     video: mediaUrl("/videos/puff me up/1.mp4"),
+    spotifyUrl: "https://open.spotify.com/track/372jphfYYH5hrMPGhxiqfB",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=yJrDzsZ3oMw&list=RDyJrDzsZ3oMw&start_radio=1",
   },
   {
     index: "04",
@@ -188,6 +217,9 @@ const HIT_SONGS: HitSong[] = [
     streams: "~58.7M streams",
     year: "2024",
     video: mediaUrl("/videos/u lostt/1.mp4"),
+    spotifyUrl: "https://open.spotify.com/track/6NPgygcG44TWXxBPts8y5M",
+    youtubeUrl:
+      "https://www.youtube.com/watch?v=AQyiJAaq18Y&list=RDAQyiJAaq18Y&start_radio=1",
   },
 ];
 
@@ -512,6 +544,12 @@ export default function LandingExperience() {
   const hitsSectionRef = useRef<HTMLElement>(null);
   const venturesSectionRef = useRef<HTMLElement>(null);
   const gengolandCollectionRef = useRef<HTMLDivElement>(null);
+  const gengolandGridRef = useRef<HTMLDivElement>(null);
+  const gengolandTabsRef = useRef<HTMLDivElement>(null);
+  const gengolandTabIndicatorRef = useRef<HTMLSpanElement>(null);
+  const gengolandFlipStateRef = useRef<Flip.FlipState | null>(null);
+  const gengolandFlipAnimRef = useRef<gsap.core.Timeline | null>(null);
+  const hasMountedCategoryRef = useRef(false);
   const reelSectionRef = useRef<HTMLElement>(null);
   const reelTrackRef = useRef<HTMLDivElement>(null);
   const [gengolandCategory, setGengolandCategory] =
@@ -563,6 +601,22 @@ export default function LandingExperience() {
     return () => obs.disconnect();
   }, []);
 
+  // Warm-decode all lightweight Exclusive Collection WebPs once so tab switches never flash or lag
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const preloaded = GENGOLAND_OFFERS.map((offer) => {
+      const img = new window.Image();
+      img.src = assetUrl(offer.image);
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+      return img;
+    });
+    return () => {
+      preloaded.length = 0;
+    };
+  }, []);
+
   // Close Gengoland lightbox on Escape
   useEffect(() => {
     if (!lightboxOffer) return;
@@ -572,6 +626,114 @@ export default function LandingExperience() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxOffer]);
+
+  const changeGengolandFilter = (
+    nextCategory: GengolandCategory,
+    nextShowAll?: boolean
+  ) => {
+    const resolvedShowAll =
+      nextShowAll !== undefined
+        ? nextShowAll
+        : nextCategory !== "all"
+          ? true
+          : showAllOffers;
+
+    if (
+      nextCategory === gengolandCategory &&
+      resolvedShowAll === showAllOffers
+    ) {
+      return;
+    }
+
+    const grid = gengolandGridRef.current;
+    if (grid) {
+      gengolandFlipAnimRef.current?.progress(1).kill();
+      gengolandFlipAnimRef.current = null;
+      gengolandFlipStateRef.current = Flip.getState(
+        grid.querySelectorAll(".gengoland-offer-item")
+      );
+    }
+
+    setGengolandCategory(nextCategory);
+    setShowAllOffers(resolvedShowAll);
+  };
+
+  // Smooth sliding tab underline + GSAP Flip grid rearrangement when Exclusive Collection category changes
+  useIsomorphicLayoutEffect(() => {
+    const tabsWrap = gengolandTabsRef.current;
+    const indicator = gengolandTabIndicatorRef.current;
+    if (tabsWrap && indicator) {
+      const activeBtn = tabsWrap.querySelector<HTMLButtonElement>(
+        `[data-tab-id="${gengolandCategory}"]`
+      );
+      if (activeBtn) {
+        const x = activeBtn.offsetLeft;
+        const y = activeBtn.offsetTop + activeBtn.offsetHeight - 1.5;
+        const width = activeBtn.offsetWidth;
+        if (hasMountedCategoryRef.current) {
+          gsap.to(indicator, {
+            x,
+            y,
+            width,
+            opacity: 1,
+            duration: 0.35,
+            ease: "power3.out",
+          });
+        } else {
+          gsap.set(indicator, { x, y, width, opacity: 1 });
+        }
+      }
+    }
+
+    if (!hasMountedCategoryRef.current) {
+      hasMountedCategoryRef.current = true;
+      return;
+    }
+
+    const flipState = gengolandFlipStateRef.current;
+    gengolandFlipStateRef.current = null;
+    const grid = gengolandGridRef.current;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (flipState && grid && !prefersReduced) {
+      const visibleItems = grid.querySelectorAll(
+        ".gengoland-offer-item:not(.hidden)"
+      );
+      gengolandFlipAnimRef.current = Flip.from(flipState, {
+        targets: visibleItems,
+        duration: 0.45,
+        ease: "power3.out",
+        stagger: 0.018,
+        scale: true,
+        onEnter: (elements) =>
+          gsap.fromTo(
+            elements,
+            { opacity: 0, scale: 0.94, y: 12 },
+            {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              duration: 0.32,
+              stagger: 0.018,
+              ease: "power2.out",
+              clearProps: "opacity,transform",
+            }
+          ),
+        onComplete: () => {
+          gengolandFlipAnimRef.current = null;
+          ScrollTrigger.refresh();
+        },
+      });
+      return;
+    }
+
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [gengolandCategory, showAllOffers]);
   const brxAudioRef = useRef<HTMLAudioElement | null>(null);
   const brxInZoneRef = useRef(false);
   const brxUserMutedRef = useRef(false);
@@ -609,6 +771,8 @@ export default function LandingExperience() {
   const [uLostNeedsClick, setULostNeedsClick] = useState(false);
   const outroAudioRef = useRef<HTMLAudioElement | null>(null);
   const outroFadeTweenRef = useRef<gsap.core.Tween | null>(null);
+  const outroAudioCtxRef = useRef<AudioContext | null>(null);
+  const outroGainRef = useRef<GainNode | null>(null);
   const outroInZoneRef = useRef(false);
   const outroUserMutedRef = useRef(false);
   const outroAudioUnlockedRef = useRef(false);
@@ -832,52 +996,151 @@ export default function LandingExperience() {
     };
   }, []);
 
-  // Imperative audio sync for /outro.mp3 (fades in smoothly once horizontal scrolling starts)
-  const syncOutroAudio = useRef<() => void>(() => {});
+  // Imperative audio sync for /outro.mp3 (cinematic logarithmic fade-in once horizontal scrolling starts,
+  // with Web Audio GainNode fallback for iOS Safari where HTMLAudioElement.volume is read-only)
+  const syncOutroAudio = useRef<(forceFade?: boolean) => void>(() => {});
   useEffect(() => {
-    const fadeInOutro = (audio: HTMLAudioElement, duration = 2.0) => {
-      outroFadeTweenRef.current?.kill();
-      audio.muted = false;
+    const ensureIosGainNode = (audio: HTMLAudioElement): GainNode | null => {
+      if (outroGainRef.current) {
+        if (outroAudioCtxRef.current?.state === "suspended") {
+          outroAudioCtxRef.current.resume().catch(() => {});
+        }
+        return outroGainRef.current;
+      }
+      // Only attach Web Audio GainNode when audio.volume is read-only (iOS Safari) AND same-origin
+      // so cross-origin CloudFront audio without CORS headers is never silenced.
       audio.volume = 0;
-      const playPromise = audio.play();
-      if (playPromise) {
-        playPromise
-          .then(() => {
-            outroAudioUnlockedRef.current = true;
-            setOutroNeedsClick(false);
-            if (!outroInZoneRef.current || outroUserMutedRef.current) {
-              audio.pause();
-              audio.volume = 0;
-              return;
-            }
-            outroFadeTweenRef.current = gsap.to(audio, {
-              volume: 1,
-              duration,
-              ease: "power2.out",
-            });
-          })
-          .catch(() => {
-            setOutroNeedsClick(true);
-          });
+      const volumeReadOnly = audio.volume > 0.01;
+      if (!volumeReadOnly) return null;
+
+      try {
+        const srcUrl = new URL(
+          audio.currentSrc || audio.src,
+          window.location.href
+        );
+        if (srcUrl.origin !== window.location.origin) return null;
+
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AudioCtx) return null;
+
+        const ctx = new AudioCtx();
+        const source = ctx.createMediaElementSource(audio);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        outroAudioCtxRef.current = ctx;
+        outroGainRef.current = gain;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return gain;
+      } catch {
+        return null;
       }
     };
 
-    syncOutroAudio.current = () => {
+    const fadeInOutro = (audio: HTMLAudioElement, duration = 2.0) => {
+      outroFadeTweenRef.current?.kill();
+      outroFadeTweenRef.current = null;
+      audio.muted = false;
+
+      const gain = ensureIosGainNode(audio);
+      if (gain && outroAudioCtxRef.current) {
+        const now = outroAudioCtxRef.current.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(0.0001, now);
+      } else {
+        audio.volume = 0;
+      }
+
+      const startRamp = () => {
+        outroAudioUnlockedRef.current = true;
+        setOutroNeedsClick(false);
+        if (!outroInZoneRef.current || outroUserMutedRef.current) {
+          audio.pause();
+          audio.volume = 0;
+          return;
+        }
+        if (gain && outroAudioCtxRef.current) {
+          const ctx = outroAudioCtxRef.current;
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const now = ctx.currentTime;
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(1, now + duration);
+        } else {
+          // power2.in produces a natural perceptual (logarithmic) swell from silence to full volume
+          outroFadeTweenRef.current = gsap.to(audio, {
+            volume: 1,
+            duration,
+            ease: "power2.in",
+          });
+        }
+      };
+
+      if (!audio.paused) {
+        startRamp();
+        return;
+      }
+
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.then(startRamp).catch(() => {
+          setOutroNeedsClick(true);
+        });
+      }
+    };
+
+    const fadeOutOutro = (audio: HTMLAudioElement, duration = 0.6) => {
+      outroFadeTweenRef.current?.kill();
+      outroFadeTweenRef.current = null;
+      if (audio.paused) {
+        audio.volume = 0;
+        return;
+      }
+      const gain = outroGainRef.current;
+      const ctx = outroAudioCtxRef.current;
+      if (gain && ctx) {
+        const now = ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        outroFadeTweenRef.current = gsap.delayedCall(duration, () => {
+          if (!outroInZoneRef.current || outroUserMutedRef.current) {
+            audio.pause();
+          }
+        });
+      } else {
+        outroFadeTweenRef.current = gsap.to(audio, {
+          volume: 0,
+          duration,
+          ease: "power2.out",
+          onComplete: () => {
+            if (!outroInZoneRef.current || outroUserMutedRef.current) {
+              audio.pause();
+            }
+          },
+        });
+      }
+    };
+
+    syncOutroAudio.current = (forceFade = false) => {
       const audio = outroAudioRef.current;
       if (!audio) return;
       const shouldPlay = outroInZoneRef.current && !outroUserMutedRef.current;
 
       if (shouldPlay) {
-        if (audio.paused) {
+        if (audio.paused || forceFade) {
           fadeInOutro(audio, 2.0);
         }
       } else {
-        outroFadeTweenRef.current?.kill();
-        outroFadeTweenRef.current = null;
-        if (!audio.paused) {
-          audio.pause();
-        }
-        audio.volume = 0;
+        fadeOutOutro(audio, 0.6);
       }
     };
 
@@ -899,22 +1162,8 @@ export default function LandingExperience() {
     } else {
       outroUserMutedRef.current = false;
       setOutroNeedsClick(false);
-      outroFadeTweenRef.current?.kill();
-      audio.muted = false;
-      audio.volume = 0;
-      audio
-        .play()
-        .then(() => {
-          outroAudioUnlockedRef.current = true;
-          outroFadeTweenRef.current = gsap.to(audio, {
-            volume: 1,
-            duration: 0.7,
-            ease: "power2.out",
-          });
-        })
-        .catch(() => {
-          setOutroNeedsClick(true);
-        });
+      outroInZoneRef.current = true;
+      syncOutroAudio.current(true);
     }
   };
 
@@ -1030,7 +1279,7 @@ export default function LandingExperience() {
         () => outroInZoneRef.current,
         () => outroUserMutedRef.current,
         () => setOutroNeedsClick(false),
-        () => syncOutroAudio.current()
+        () => syncOutroAudio.current(true)
       );
     };
 
@@ -2264,10 +2513,10 @@ export default function LandingExperience() {
           )
           .fromTo(
             ".trio-heading",
-            { y: 18, opacity: 0 },
+            { y: 18, autoAlpha: 0 },
             {
               y: 0,
-              opacity: 1,
+              autoAlpha: 1,
               stagger: 0.09,
               duration: 0.45,
               ease: "power3.out",
@@ -2643,6 +2892,19 @@ export default function LandingExperience() {
               ease: "power3.out",
             },
             0.22
+          )
+          .fromTo(
+            ".business-sticker",
+            { scale: 2.2, y: -16, opacity: 0 },
+            {
+              scale: 1,
+              y: 0,
+              opacity: 1,
+              stagger: 0.065,
+              duration: 0.42,
+              ease: "back.out(2.1)",
+            },
+            0.64
           )
           .fromTo(
             ".ventures-meta",
@@ -3117,15 +3379,25 @@ export default function LandingExperience() {
                     </div>
                   </div>
 
-                  {!brxAudioMissing && (
-                    <button
-                      type="button"
-                      onClick={toggleBrxAudio}
-                      className="cursor-pointer border-b border-white pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
+                  <div className="flex items-center gap-4 sm:gap-6">
+                    <a
+                      href={BRX_YOUTUBE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="border-b border-[#F2EFE9]/60 pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2EFE9] transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
                     >
-                      {brxPlaying ? "Pause ❚❚" : "Play Track ▶"}
-                    </button>
-                  )}
+                      YouTube ↗
+                    </a>
+                    {!brxAudioMissing && (
+                      <button
+                        type="button"
+                        onClick={toggleBrxAudio}
+                        className="cursor-pointer border-b border-white pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
+                      >
+                        {brxPlaying ? "Pause ❚❚" : "Play Track ▶"}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -3212,7 +3484,7 @@ export default function LandingExperience() {
                     </p>
                     <div className="flex items-center gap-6 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F2EFE9] sm:gap-8 sm:text-xs sm:tracking-[0.26em]">
                       <a
-                        href="https://open.spotify.com"
+                        href={album.spotifyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -3220,7 +3492,7 @@ export default function LandingExperience() {
                         Spotify ↗
                       </a>
                       <a
-                        href="https://www.youtube.com"
+                        href={album.youtubeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -3253,13 +3525,31 @@ export default function LandingExperience() {
                   </div>
 
                   {/* Album Title & Year (appears once all 3 covers stand side by side) */}
-                  <div className="trio-heading mt-2 flex items-baseline justify-between gap-1 opacity-0 motion-reduce:opacity-100 sm:mt-3 sm:gap-2">
+                  <div className="trio-heading invisible pointer-events-auto mt-2 flex items-baseline justify-between gap-1 opacity-0 motion-reduce:visible motion-reduce:opacity-100 sm:mt-3 sm:gap-2">
                     <h3 className="truncate text-[11px] font-black uppercase leading-none tracking-[-0.02em] text-white sm:text-xl lg:text-2xl">
                       {album.title}
                     </h3>
-                    <span className="hidden shrink-0 font-mono text-[10px] tracking-[0.18em] text-[#F2EFE9]/55 sm:inline sm:text-xs">
-                      {album.year}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                      <a
+                        href={album.spotifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-white/40 pb-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-[#F2EFE9]/80 transition-opacity hover:opacity-60 sm:text-[10px] sm:tracking-[0.18em]"
+                      >
+                        Spotify ↗
+                      </a>
+                      <a
+                        href={album.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-white/40 pb-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-[#F2EFE9]/80 transition-opacity hover:opacity-60 sm:text-[10px] sm:tracking-[0.18em]"
+                      >
+                        YT ↗
+                      </a>
+                      <span className="hidden font-mono text-[10px] tracking-[0.18em] text-[#F2EFE9]/55 lg:inline lg:text-xs">
+                        {album.year}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Sweeping hairline divider */}
@@ -3477,7 +3767,7 @@ export default function LandingExperience() {
             <div className="hits-bottom-bar flex items-center justify-between gap-3 border-t border-white/15 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2EFE9] opacity-0 sm:pt-5 sm:text-xs sm:tracking-[0.26em]">
               <div className="flex items-center gap-5 sm:gap-8">
                 <a
-                  href="https://open.spotify.com"
+                  href={HIT_SONGS[activeHit]?.spotifyUrl ?? "https://open.spotify.com"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -3485,7 +3775,7 @@ export default function LandingExperience() {
                   Spotify ↗
                 </a>
                 <a
-                  href="https://www.youtube.com"
+                  href={HIT_SONGS[activeHit]?.youtubeUrl ?? "https://www.youtube.com"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -3590,15 +3880,289 @@ export default function LandingExperience() {
               <span className="ventures-line-1 inline-block whitespace-nowrap will-change-transform">
                 SUPAFLY ALSO STEPPED
               </span>
-              <span className="ventures-line-2 inline-block whitespace-nowrap text-[#F2EFE9]/35 will-change-transform">
+              <span className="ventures-line-2 inline-block whitespace-nowrap text-[#F2EFE9] will-change-transform">
                 INTO MULTIPLE
               </span>
-              <span className="ventures-line-3 inline-block whitespace-nowrap text-white will-change-transform">
-                BUSINESS VENTURES.
+              <span className="ventures-line-3 relative z-10 mt-[0.06em] inline-block whitespace-nowrap text-white will-change-transform">
+                <span className="relative inline-block">
+                  BUSINESS
+                  {/* 1. Clothing Sticker (Oversized Streetwear Hoodie) — top-left of B */}
+                  <span
+                    aria-hidden="true"
+                    className="business-sticker pointer-events-none absolute -top-[0.44em] -left-[0.34em] z-20 block h-[0.76em] w-[0.76em] will-change-transform"
+                  >
+                    <svg
+                      viewBox="0 0 80 80"
+                      className="h-full w-full -rotate-[14deg] drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
+                    >
+                      {/* Die-cut vinyl backing */}
+                      <path
+                        d="M27 12 C32 6 48 6 53 12 L68 23 L75 43 L62 49 L57 38 L57 69 L23 69 L23 38 L18 49 L5 43 L12 23 Z"
+                        fill="#F2EFE9"
+                        stroke="#F2EFE9"
+                        strokeWidth="8"
+                        strokeLinejoin="round"
+                      />
+                      {/* Hoodie silhouette */}
+                      <path
+                        d="M27 14 C32 8 48 8 53 14 L66 24 L72 42 L61 47 L56 35 L56 67 L24 67 L24 35 L19 47 L8 42 L14 24 Z"
+                        fill="#141416"
+                      />
+                      {/* Hood opening & drawstrings */}
+                      <path
+                        d="M31 15 C34 22 46 22 49 15"
+                        fill="none"
+                        stroke="#F2EFE9"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                      />
+                      <line x1="36" y1="20" x2="35" y2="33" stroke="#F2EFE9" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="44" y1="20" x2="45" y2="33" stroke="#F2EFE9" strokeWidth="2.2" strokeLinecap="round" />
+                      {/* Kangaroo pocket & hem rib */}
+                      <path
+                        d="M30 48 L50 48 L52 60 L28 60 Z"
+                        fill="#232328"
+                        stroke="#F2EFE9"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                      <line x1="25" y1="64" x2="55" y2="64" stroke="#F2EFE9" strokeOpacity="0.45" strokeWidth="1.6" />
+                      {/* Chest G mark */}
+                      <text
+                        x="47"
+                        y="39"
+                        textAnchor="middle"
+                        fill="#F2EFE9"
+                        fontSize="10"
+                        fontWeight="900"
+                        fontFamily="sans-serif"
+                      >
+                        G
+                      </text>
+                    </svg>
+                  </span>
+
+                  {/* 2. Cap Sticker (Structured Snapback / OG Cap) — perched above S/I */}
+                  <span
+                    aria-hidden="true"
+                    className="business-sticker pointer-events-none absolute -top-[0.48em] left-[27%] z-20 block h-[0.68em] w-[0.84em] will-change-transform"
+                  >
+                    <svg
+                      viewBox="0 0 92 72"
+                      className="h-full w-full rotate-[10deg] drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
+                    >
+                      {/* Die-cut vinyl backing */}
+                      <path
+                        d="M14 45 C14 21 30 11 49 11 C65 11 76 22 76 41 C83 43 87 48 84 53 C77 60 54 61 18 55 C11 54 11 48 14 45 Z"
+                        fill="#F2EFE9"
+                        stroke="#F2EFE9"
+                        strokeWidth="8"
+                        strokeLinejoin="round"
+                      />
+                      {/* Top button */}
+                      <circle cx="47" cy="12" r="3.2" fill="#111111" />
+                      {/* Crown */}
+                      <path
+                        d="M17 44 C17 22 31 13 48 13 C64 13 74 24 74 42 Z"
+                        fill="#1D4ED8"
+                      />
+                      {/* Crown seam */}
+                      <path
+                        d="M47 13 C42 23 41 33 41 43"
+                        fill="none"
+                        stroke="#0B1F5E"
+                        strokeWidth="2"
+                      />
+                      {/* Visor / Brim */}
+                      <path
+                        d="M16 44 C38 39 67 39 82 47 C84 49 82 53 77 55 C62 59 35 58 17 52 C14 50 14 46 16 44 Z"
+                        fill="#111111"
+                      />
+                      <path
+                        d="M23 48 C43 45 64 45 77 50"
+                        fill="none"
+                        stroke="#F2EFE9"
+                        strokeOpacity="0.45"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      />
+                      {/* Embroidered G hit */}
+                      <text
+                        x="31"
+                        y="35"
+                        textAnchor="middle"
+                        fill="#F2EFE9"
+                        fontSize="15"
+                        fontWeight="900"
+                        fontFamily="sans-serif"
+                      >
+                        G
+                      </text>
+                    </svg>
+                  </span>
+
+                  {/* 3. Jorts Sticker (Baggy Streetwear Denim Jorts) — bottom-left under U/S */}
+                  <span
+                    aria-hidden="true"
+                    className="business-sticker pointer-events-none absolute -bottom-[0.48em] left-[9%] z-20 block h-[0.76em] w-[0.76em] will-change-transform"
+                  >
+                    <svg
+                      viewBox="0 0 80 80"
+                      className="h-full w-full rotate-[9deg] drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
+                    >
+                      {/* Die-cut vinyl backing */}
+                      <path
+                        d="M15 11 L65 11 L71 68 L44 68 L40 43 L36 68 L9 68 Z"
+                        fill="#F2EFE9"
+                        stroke="#F2EFE9"
+                        strokeWidth="8"
+                        strokeLinejoin="round"
+                      />
+                      {/* Denim body */}
+                      <path
+                        d="M16 12 L64 12 L69 67 L44 67 L40 41 L36 67 L11 67 Z"
+                        fill="#3B6EA5"
+                      />
+                      {/* Waistband & belt loops */}
+                      <rect x="16" y="12" width="48" height="8" fill="#2A5380" />
+                      <rect x="24" y="12" width="3.5" height="9" fill="#1D3A5A" />
+                      <rect x="38.2" y="12" width="3.5" height="9" fill="#1D3A5A" />
+                      <rect x="52.5" y="12" width="3.5" height="9" fill="#1D3A5A" />
+                      {/* Button & fly */}
+                      <circle cx="40" cy="16" r="1.8" fill="#F2EFE9" />
+                      <path
+                        d="M40 20 L40 34 C40 37 37 38 35 38"
+                        fill="none"
+                        stroke="#F2EFE9"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      {/* Front scoop pockets + cargo side pocket */}
+                      <path
+                        d="M16 25 C22 25 26 22 28 20"
+                        fill="none"
+                        stroke="#F2EFE9"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M64 25 C58 25 54 22 52 20"
+                        fill="none"
+                        stroke="#F2EFE9"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <rect
+                        x="51"
+                        y="36"
+                        width="13"
+                        height="15"
+                        rx="1.5"
+                        fill="#2E5B8B"
+                        stroke="#F2EFE9"
+                        strokeWidth="1.4"
+                      />
+                      {/* Hem contrast stitching */}
+                      <line x1="12" y1="63" x2="35" y2="63" stroke="#F2EFE9" strokeDasharray="3 2.5" strokeWidth="1.5" />
+                      <line x1="45" y1="63" x2="68" y2="63" stroke="#F2EFE9" strokeDasharray="3 2.5" strokeWidth="1.5" />
+                    </svg>
+                  </span>
+
+                  {/* 4. Café Sticker (Iced Coffee Cup with Straw) — perched above N/E */}
+                  <span
+                    aria-hidden="true"
+                    className="business-sticker pointer-events-none absolute -top-[0.54em] left-[66%] z-20 block h-[0.82em] w-[0.68em] will-change-transform"
+                  >
+                    <svg
+                      viewBox="0 0 72 86"
+                      className="h-full w-full -rotate-[11deg] drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
+                    >
+                      {/* Die-cut vinyl backing */}
+                      <path
+                        d="M36 4 L43 4 L41 18 C51 19 57 24 58 31 L60 31 L58 36 L52 78 L20 78 L14 36 L12 31 L14 31 C15 24 22 19 33 18 Z"
+                        fill="#F2EFE9"
+                        stroke="#F2EFE9"
+                        strokeWidth="8"
+                        strokeLinejoin="round"
+                      />
+                      {/* Straw */}
+                      <polygon points="36,5 42,5 38,34 32,34" fill="#111111" />
+                      {/* Dome lid */}
+                      <path
+                        d="M16 32 C17 22 26 18 36 18 C46 18 55 22 56 32 Z"
+                        fill="#E5E2DC"
+                        stroke="#111111"
+                        strokeWidth="2"
+                      />
+                      {/* Iced coffee body */}
+                      <polygon points="16,35 56,35 50,76 22,76" fill="#6F3F23" />
+                      {/* Creamy top layer */}
+                      <polygon points="16,35 56,35 54,48 18,48" fill="#DFC39F" />
+                      {/* Ice cubes */}
+                      <rect x="23" y="38" width="9" height="8" rx="1.5" transform="rotate(-10 27 42)" fill="#F2EFE9" fillOpacity="0.85" />
+                      <rect x="39" y="39" width="9" height="8" rx="1.5" transform="rotate(12 43 43)" fill="#F2EFE9" fillOpacity="0.85" />
+                      {/* Rim */}
+                      <rect x="13" y="31" width="46" height="5" rx="2" fill="#111111" />
+                      {/* Coffee sleeve */}
+                      <polygon points="19,51 53,51 51,67 21,67" fill="#141416" />
+                      <circle cx="36" cy="59" r="4.5" fill="#F2EFE9" />
+                    </svg>
+                  </span>
+
+                  {/* 5. Barber Razor Sticker (Classic Open Straight Razor) — bottom-right of S */}
+                  <span
+                    aria-hidden="true"
+                    className="business-sticker pointer-events-none absolute -right-[0.28em] -bottom-[0.44em] z-20 block h-[0.68em] w-[0.92em] will-change-transform"
+                  >
+                    <svg
+                      viewBox="0 0 98 72"
+                      className="h-full w-full -rotate-[12deg] drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
+                    >
+                      {/* Die-cut vinyl backing */}
+                      <path
+                        d="M10 38 L58 14 C64 11 72 13 78 19 L88 30 L80 39 L63 29 L52 44 L86 52 C90 54 90 61 84 63 L48 56 C41 55 37 50 38 45 L16 53 C10 55 6 42 10 38 Z"
+                        fill="#F2EFE9"
+                        stroke="#F2EFE9"
+                        strokeWidth="8"
+                        strokeLinejoin="round"
+                      />
+                      {/* Razor Steel Blade */}
+                      <path
+                        d="M11 39 L56 16 L63 24 L19 49 C13 51 9 43 11 39 Z"
+                        fill="#D4D4D8"
+                        stroke="#111111"
+                        strokeWidth="2.2"
+                        strokeLinejoin="round"
+                      />
+                      {/* Blade spine & gleaming specular highlight */}
+                      <line x1="15" y1="40" x2="55" y2="19" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+                      <line x1="18" y1="46" x2="59" y2="24" stroke="#71717A" strokeWidth="1.4" />
+                      {/* Tang & tail */}
+                      <path
+                        d="M55 17 C62 13 69 14 76 20 L85 28 L80 34 L61 24 Z"
+                        fill="#52525B"
+                        stroke="#111111"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                      />
+                      {/* Barber Handle (scales) */}
+                      <path
+                        d="M48 29 C53 27 58 31 58 36 L85 52 C89 54 88 61 82 61 L48 51 C42 49 41 32 48 29 Z"
+                        fill="#141416"
+                        stroke="#111111"
+                        strokeWidth="2"
+                      />
+                      {/* Brass pivot pin & end rivet */}
+                      <circle cx="52" cy="34" r="3" fill="#EAB308" stroke="#111111" strokeWidth="1.2" />
+                      <circle cx="80" cy="56" r="2.2" fill="#EAB308" />
+                    </svg>
+                  </span>
+                </span>{" "}
+                VENTURES.
               </span>
             </h2>
 
-            <p className="ventures-meta mt-6 max-w-xl text-xs leading-relaxed text-[#F2EFE9]/65 sm:mt-8 sm:text-base">
+            <p className="ventures-meta mt-8 max-w-xl text-xs leading-relaxed text-[#F2EFE9]/65 sm:mt-10 sm:text-base">
               Beyond the mic — streetwear drops, late-night coffee, barbershop
               chairs, and an in-house recording studio all brought together
               under one roof.
@@ -3642,8 +4206,7 @@ export default function LandingExperience() {
                     <button
                       type="button"
                       onClick={() => {
-                        setGengolandCategory(tab.id);
-                        if (tab.id !== "all") setShowAllOffers(true);
+                        changeGengolandFilter(tab.id);
                         gengolandCollectionRef.current?.scrollIntoView({
                           behavior: "smooth",
                           block: "start",
@@ -3704,8 +4267,7 @@ export default function LandingExperience() {
                   key={`mob-${tab.id}`}
                   type="button"
                   onClick={() => {
-                    setGengolandCategory(tab.id);
-                    if (tab.id !== "all") setShowAllOffers(true);
+                    changeGengolandFilter(tab.id);
                     gengolandCollectionRef.current?.scrollIntoView({
                       behavior: "smooth",
                       block: "start",
@@ -3806,8 +4368,7 @@ export default function LandingExperience() {
                     <button
                       type="button"
                       onClick={() => {
-                        setGengolandCategory(item.category);
-                        setShowAllOffers(true);
+                        changeGengolandFilter(item.category, true);
                         gengolandCollectionRef.current?.scrollIntoView({
                           behavior: "smooth",
                           block: "start",
@@ -3835,22 +4396,21 @@ export default function LandingExperience() {
               </div>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#DCDCDD]/85 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#DCDCDD]/90 via-[#DCDCDD]/30 to-transparent"
               />
-              <ul className="absolute top-6 right-5 z-10 flex flex-col items-end gap-1.5 text-right sm:top-8 sm:right-8 lg:top-10 lg:right-10">
+              <ul className="absolute right-5 bottom-6 z-10 flex flex-col items-end gap-1.5 text-right sm:right-8 sm:bottom-8 lg:right-10 lg:bottom-10">
                 {GENGOLAND_RIGHT_LIST.map((item) => (
                   <li key={item.label} className="gengoland-right-item">
                     <button
                       type="button"
                       onClick={() => {
-                        setGengolandCategory(item.category);
-                        setShowAllOffers(true);
+                        changeGengolandFilter(item.category, true);
                         gengolandCollectionRef.current?.scrollIntoView({
                           behavior: "smooth",
                           block: "start",
                         });
                       }}
-                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/85 transition-all hover:-translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
+                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/90 transition-all hover:-translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
                     >
                       {item.label}
                     </button>
@@ -3872,21 +4432,27 @@ export default function LandingExperience() {
                   <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#111111] sm:text-3xl lg:text-4xl">
                     Exclusive Collection
                   </h3>
-                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/55 sm:text-[13px]">
+                  <div
+                    ref={gengolandTabsRef}
+                    className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/55 sm:text-[13px]"
+                  >
+                    <span
+                      ref={gengolandTabIndicatorRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 h-[1.5px] bg-black opacity-0 will-change-transform"
+                    />
                     {GENGOLAND_TABS.map((tab) => {
                       const isActive = gengolandCategory === tab.id;
                       return (
                         <button
                           key={`filter-${tab.id}`}
+                          data-tab-id={tab.id}
                           type="button"
                           onClick={() => {
-                            setGengolandCategory(tab.id);
-                            if (tab.id !== "all") setShowAllOffers(true);
+                            changeGengolandFilter(tab.id);
                           }}
-                          className={`cursor-pointer pb-0.5 transition-colors hover:text-black ${
-                            isActive
-                              ? "border-b border-black font-semibold text-black"
-                              : ""
+                          className={`cursor-pointer pb-1 transition-colors duration-200 hover:text-black ${
+                            isActive ? "font-semibold text-black" : ""
                           }`}
                         >
                           {tab.label}
@@ -3899,7 +4465,9 @@ export default function LandingExperience() {
                 {gengolandCategory === "all" ? (
                   <button
                     type="button"
-                    onClick={() => setShowAllOffers((prev) => !prev)}
+                    onClick={() =>
+                      changeGengolandFilter("all", !showAllOffers)
+                    }
                     className="w-fit cursor-pointer border-b border-black pb-0.5 text-xs font-semibold tracking-[0.02em] text-[#111111] transition-opacity hover:opacity-60 sm:text-sm"
                   >
                     {showAllOffers
@@ -3909,10 +4477,7 @@ export default function LandingExperience() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      setGengolandCategory("all");
-                      setShowAllOffers(false);
-                    }}
+                    onClick={() => changeGengolandFilter("all", false)}
                     className="w-fit cursor-pointer border-b border-black pb-0.5 text-xs font-semibold tracking-[0.02em] text-[#111111] transition-opacity hover:opacity-60 sm:text-sm"
                   >
                     View All ({GENGOLAND_OFFERS.length})
@@ -3920,42 +4485,56 @@ export default function LandingExperience() {
                 )}
               </div>
 
-              {/* Frameless 4-Column Product & Space Grid */}
-              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-                {GENGOLAND_OFFERS.filter((offer) => {
-                  if (gengolandCategory !== "all") {
-                    return offer.category === gengolandCategory;
-                  }
-                  return showAllOffers ? true : Boolean(offer.featured);
-                }).map((offer) => (
-                  <figure key={offer.id} className="group flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => setLightboxOffer(offer)}
-                      className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[#F2F2F0] text-left"
+              {/* Frameless 4-Column Product & Space Grid (GSAP Flip layout rearrangement) */}
+              <div
+                ref={gengolandGridRef}
+                className="relative mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-6"
+              >
+                {GENGOLAND_OFFERS.map((offer) => {
+                  const isVisible =
+                    gengolandCategory !== "all"
+                      ? offer.category === gengolandCategory
+                      : showAllOffers
+                        ? true
+                        : Boolean(offer.featured);
+                  return (
+                    <figure
+                      key={offer.id}
+                      data-flip-id={offer.id}
+                      className={`gengoland-offer-item group relative z-10 flex flex-col will-change-transform ${
+                        isVisible ? "" : "hidden"
+                      }`}
                     >
-                      <div className="gengoland-offer-img relative h-full w-full will-change-transform">
-                        <Image
-                          src={assetUrl(offer.image)}
-                          alt={offer.name}
-                          fill
-                          sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 24vw"
-                          className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] ${
-                            offer.objectPosition ?? "object-center"
-                          }`}
-                        />
-                      </div>
-                    </button>
-                    <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 text-[11px] sm:text-xs">
-                      <span className="truncate font-semibold text-[#111111]">
-                        {offer.name}
-                      </span>
-                      <span className="shrink-0 font-mono text-[10px] text-black/55 sm:text-[11px]">
-                        {offer.meta}
-                      </span>
-                    </figcaption>
-                  </figure>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => setLightboxOffer(offer)}
+                        className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[#F2F2F0] text-left"
+                      >
+                        <div className="gengoland-offer-img relative h-full w-full will-change-transform">
+                          <Image
+                            src={assetUrl(offer.image)}
+                            alt={offer.name}
+                            fill
+                            loading="eager"
+                            decoding="sync"
+                            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 24vw"
+                            className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] ${
+                              offer.objectPosition ?? "object-center"
+                            }`}
+                          />
+                        </div>
+                      </button>
+                      <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 text-[11px] sm:text-xs">
+                        <span className="truncate font-semibold text-[#111111]">
+                          {offer.name}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-black/55 sm:text-[11px]">
+                          {offer.meta}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  );
+                })}
               </div>
 
               {/* Clean Store Info Footer + Bridge into The Collective */}
@@ -4082,7 +4661,7 @@ export default function LandingExperience() {
             {/* Opening Poster Lead-In */}
             <div className="flex w-[76vw] shrink-0 flex-col justify-end self-end pb-12 sm:w-[34vw] sm:pb-20">
               <span className="font-lacquer -rotate-3 text-2xl text-[#F2EFE9] sm:text-5xl">
-                This part hit different...
+                That&apos;s the world Supafly built.
               </span>
               <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#F2EFE9]/60 sm:mt-4 sm:text-xs sm:tracking-[0.28em]">
                 06 / 06 · THE COLLECTIVE
