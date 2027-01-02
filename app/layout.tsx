@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Semi_Condensed, Lacquer } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const barlowSemiCondensed = Barlow_Semi_Condensed({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-screen bg-black text-[#F2EFE9] font-sans overflow-x-clip selection:bg-[#F2EFE9] selection:text-black">
         {children}
+        <Analytics />
       </body>
     </html>
   );
