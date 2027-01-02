@@ -4656,7 +4656,7 @@ export default function LandingExperience() {
             aria-hidden="true"
             className="reel-bg-headline pointer-events-none absolute top-4 left-0 z-0 select-none whitespace-nowrap text-[clamp(6.5rem,24vw,22rem)] font-black uppercase leading-[0.8] tracking-[-0.045em] text-[#F2EFE9]/15"
           >
-            GENGO · FIVERS · SUPAFLY
+            GENGO · SUPAFLY
           </div>
 
           {/* Horizontal Scroll Track */}
@@ -4708,7 +4708,7 @@ export default function LandingExperience() {
               </div>
 
               <div className="flex flex-col items-start justify-between gap-3 border-t border-black/20 pt-4 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex-row sm:items-center sm:gap-4 sm:pt-5 sm:text-xs sm:tracking-[0.24em]">
-                <span>© 2027 SUPAFLY · FIVERS / GENGO</span>
+                <span>© 2027 SUPAFLY · GENGO</span>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-7">
                   <a
                     href="mailto:booking@supafly.ph"
