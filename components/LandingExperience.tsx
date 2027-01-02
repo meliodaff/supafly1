@@ -3451,12 +3451,12 @@ export default function LandingExperience() {
                   the foundation.
                 </p>
 
-                {/* Minimal Hairline Audio Bar (zero cards) */}
-                <div className="brx-era-copy mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-b border-white/20 py-3 sm:mt-8 sm:gap-4 sm:py-4">
-                  <div className="flex items-center gap-3 sm:gap-4">
+                {/* Minimal Hairline Audio Bar (zero cards, stays single-row on all phones) */}
+                <div className="brx-era-copy mt-5 flex flex-nowrap items-center justify-between gap-2.5 border-t border-b border-white/20 py-3 sm:mt-8 sm:gap-4 sm:py-4">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
                     <div
                       aria-hidden="true"
-                      className="flex h-4 items-end gap-[3px] sm:h-5"
+                      className="flex h-4 shrink-0 items-end gap-[3px] sm:h-5"
                     >
                       {[0, 0.18, 0.36, 0.12].map((delay, barIdx) => (
                         <span
@@ -3476,28 +3476,28 @@ export default function LandingExperience() {
                       ))}
                     </div>
 
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white sm:text-xs sm:tracking-[0.24em]">
-                        {brxPlaying ? "NOW PLAYING · BKB — BRX" : "BKB — BRX"}
+                    <div className="min-w-0">
+                      <p className="truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-white sm:text-xs sm:tracking-[0.24em]">
+                        BKB — BRX
                       </p>
-                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#F2EFE9]/50 sm:text-[10px] sm:tracking-[0.18em]">
+                      <p className="mt-0.5 truncate whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-[#F2EFE9]/50 sm:text-[10px] sm:tracking-[0.18em]">
                         {brxAudioMissing
-                          ? "Add audio file at public/videos/brx/audio.mp3"
+                          ? "Audio missing"
                           : brxNeedsClick
                             ? "Tap to listen"
                             : brxPlaying
-                              ? "Playing"
+                              ? "Now Playing"
                               : "Paused"}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 sm:gap-6">
+                  <div className="flex shrink-0 items-center gap-3.5 sm:gap-6">
                     <a
                       href={BRX_YOUTUBE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="border-b border-[#F2EFE9]/60 pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2EFE9] transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
+                      className="whitespace-nowrap border-b border-[#F2EFE9]/60 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2EFE9] transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
                     >
                       YouTube ↗
                     </a>
@@ -3505,9 +3505,16 @@ export default function LandingExperience() {
                       <button
                         type="button"
                         onClick={toggleBrxAudio}
-                        className="cursor-pointer border-b border-white pb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
+                        className="cursor-pointer whitespace-nowrap border-b border-white pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-60 sm:text-xs sm:tracking-[0.24em]"
                       >
-                        {brxPlaying ? "Pause ❚❚" : "Play Track ▶"}
+                        {brxPlaying ? (
+                          "Pause ❚❚"
+                        ) : (
+                          <>
+                            Play<span className="hidden sm:inline"> Track</span>{" "}
+                            ▶
+                          </>
+                        )}
                       </button>
                     )}
                   </div>
