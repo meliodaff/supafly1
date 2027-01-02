@@ -509,8 +509,6 @@ export default function LandingExperience() {
   const albumTrackRef = useRef<HTMLDivElement>(null);
   const hitsSectionRef = useRef<HTMLElement>(null);
   const venturesSectionRef = useRef<HTMLElement>(null);
-  const gengolandSectionRef = useRef<HTMLElement>(null);
-  const gengolandHeroStageRef = useRef<HTMLDivElement>(null);
   const gengolandCollectionRef = useRef<HTMLDivElement>(null);
   const reelSectionRef = useRef<HTMLElement>(null);
   const reelTrackRef = useRef<HTMLDivElement>(null);
@@ -520,50 +518,6 @@ export default function LandingExperience() {
   const [lightboxOffer, setLightboxOffer] = useState<GengolandOffer | null>(
     null
   );
-
-  // Animate Exclusive Collection images themselves (curtain wipe + zoom settle) on scroll & filter switch
-  useEffect(() => {
-    const container = gengolandCollectionRef.current;
-    if (!container) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const imgs = container.querySelectorAll<HTMLElement>(".gengoland-offer-img");
-    if (!imgs.length) return;
-
-    const ctx = gsap.context(() => {
-      const rect = container.getBoundingClientRect();
-      const alreadyInView = rect.top < window.innerHeight * 0.92;
-
-      gsap.fromTo(
-        imgs,
-        {
-          clipPath: "inset(18% 0% 0% 0%)",
-          scale: 1.18,
-          opacity: 0.45,
-        },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          scale: 1,
-          opacity: 1,
-          duration: 0.72,
-          stagger: 0.045,
-          ease: "power3.out",
-          clearProps: "clipPath,transform,opacity",
-          ...(alreadyInView
-            ? {}
-            : {
-                scrollTrigger: {
-                  trigger: container,
-                  start: "top 85%",
-                  once: true,
-                },
-              }),
-        }
-      );
-    }, container);
-
-    return () => ctx.revert();
-  }, [gengolandCategory, showAllOffers]);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeHeroVideo, setActiveHeroVideo] = useState(0);
   const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -2668,211 +2622,6 @@ export default function LandingExperience() {
       }
 
       /* ================================================================
-         04B. GENGOLAND — FLAGSHIP STOREFRONT (inspo: public/offers/inspo/inspo1.png)
-         Pinned assembly: every piece of the storefront hero flies in from a different side
-         and angle as the user scrolls down until the whole layout locks cleanly together,
-         followed by opposing corner assembly on the 50/50 split lookbook panels
-      ================================================================ */
-      if (gengolandSectionRef.current) {
-        if (gengolandHeroStageRef.current) {
-          const heroAssembleTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: gengolandHeroStageRef.current,
-              start: "top top",
-              end: "+=155%",
-              pin: true,
-              scrub: 1.1,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          heroAssembleTl
-            // Top storefront bar drops straight down from above
-            .fromTo(
-              ".gengoland-topbar",
-              { yPercent: -135, opacity: 0 },
-              { yPercent: 0, opacity: 1, duration: 0.72, ease: "power3.out" },
-              0.05
-            )
-            // Studio hoodie hero image itself: starts 100% hidden (closed center curtain),
-            // then expands razor-sharp outward as the user scrolls down
-            .fromTo(
-              ".gengoland-hero-media",
-              {
-                clipPath: "inset(50% 50% 50% 50%)",
-              },
-              {
-                clipPath: "inset(0% 0% 0% 0%)",
-                duration: 0.96,
-                ease: "power3.inOut",
-              },
-              0.04
-            )
-            .fromTo(
-              ".gengoland-hero-img",
-              {
-                scale: 1.28,
-                yPercent: -5,
-              },
-              {
-                scale: 1,
-                yPercent: 0,
-                duration: 1.0,
-                ease: "power3.out",
-              },
-              0.04
-            )
-            // Eyebrow tag glides diagonally from top-left
-            .fromTo(
-              ".gengoland-hero-eyebrow",
-              { x: -140, y: -70, rotate: -7, opacity: 0 },
-              {
-                x: 0,
-                y: 0,
-                rotate: 0,
-                opacity: 1,
-                duration: 0.75,
-                ease: "power3.out",
-              },
-              0.12
-            )
-            // "Gengoland" sweeps in from far bottom-left at a steep angle
-            .fromTo(
-              ".gengoland-hero-word-1",
-              { xPercent: -85, yPercent: 65, rotate: -11, scale: 1.24, opacity: 0 },
-              {
-                xPercent: 0,
-                yPercent: 0,
-                rotate: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.9,
-                ease: "power3.out",
-              },
-              0.1
-            )
-            // "Main Store" sweeps in from far bottom-right at an opposing angle
-            .fromTo(
-              ".gengoland-hero-word-2",
-              { xPercent: 85, yPercent: 95, rotate: 11, scale: 1.24, opacity: 0 },
-              {
-                xPercent: 0,
-                yPercent: 0,
-                rotate: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.92,
-                ease: "power3.out",
-              },
-              0.18
-            )
-            // Store address & hours rise from straight below
-            .fromTo(
-              ".gengoland-hero-desc",
-              { y: 120, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
-              0.32
-            )
-            // "Explore now" CTA swings in from far right at a tilted angle
-            .fromTo(
-              ".gengoland-hero-cta",
-              { x: 240, y: 80, rotate: 15, scale: 0.72, opacity: 0 },
-              {
-                x: 0,
-                y: 0,
-                rotate: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.85,
-                ease: "power3.out",
-              },
-              0.24
-            )
-            // Gentle continuous zoom breathe on the hero image during the settled hold
-            .to(
-              ".gengoland-hero-img",
-              { scale: 1.05, duration: 0.35, ease: "none" },
-              1.08
-            );
-        }
-
-        // Band 3: 50/50 split panels assemble + opposing vertical curtain wipes & zoom parallax on the images themselves
-        const splitTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".gengoland-split-row",
-            start: "top 95%",
-            end: "bottom 35%",
-            scrub: 1.1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        splitTl
-          .fromTo(
-            ".gengoland-split-left",
-            { xPercent: -28, yPercent: 14, rotate: -5, opacity: 0 },
-            {
-              xPercent: 0,
-              yPercent: 0,
-              rotate: 0,
-              opacity: 1,
-              duration: 0.75,
-              ease: "power3.out",
-            },
-            0
-          )
-          .fromTo(
-            ".gengoland-split-right",
-            { xPercent: 28, yPercent: -14, rotate: 5, opacity: 0 },
-            {
-              xPercent: 0,
-              yPercent: 0,
-              rotate: 0,
-              opacity: 1,
-              duration: 0.75,
-              ease: "power3.out",
-            },
-            0.06
-          )
-          .fromTo(
-            ".gengoland-split-img-left",
-            { clipPath: "inset(100% 0% 0% 0%)", scale: 1.34, yPercent: 10 },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              scale: 1,
-              yPercent: -4,
-              duration: 1.1,
-              ease: "power2.out",
-            },
-            0.04
-          )
-          .fromTo(
-            ".gengoland-split-img-right",
-            { clipPath: "inset(0% 0% 100% 0%)", scale: 1.34, yPercent: -10 },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              scale: 1,
-              yPercent: 4,
-              duration: 1.1,
-              ease: "power2.out",
-            },
-            0.1
-          )
-          .fromTo(
-            ".gengoland-left-item",
-            { x: -55, opacity: 0 },
-            { x: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
-            0.48
-          )
-          .fromTo(
-            ".gengoland-right-item",
-            { x: 55, opacity: 0 },
-            { x: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
-            0.48
-          );
-      }
-
-      /* ================================================================
          05. HORIZONTAL CINEMA REEL + FINALE
          (Inspo: image copy 2.png — colossal top headline + floating script + raw visuals)
       ================================================================ */
@@ -3777,14 +3526,10 @@ export default function LandingExperience() {
         ================================================================ */}
         <section
           id="gengoland"
-          ref={gengolandSectionRef}
           className="relative w-full overflow-x-clip bg-black text-[#F2EFE9]"
         >
-          {/* Pinned Opening Stage: Top Storefront Bar + Full-Bleed Hero (starts on pure black) */}
-          <div
-            ref={gengolandHeroStageRef}
-            className="relative flex h-[100svh] w-full flex-col overflow-hidden bg-black motion-reduce:h-auto"
-          >
+          {/* Opening Stage: Top Storefront Bar + Full-Bleed Hero */}
+          <div className="relative flex h-[100svh] w-full flex-col overflow-hidden bg-black motion-reduce:h-auto">
             {/* Band 1: Minimal Editorial Storefront Top Bar */}
             <div className="gengoland-topbar relative z-20 flex shrink-0 items-stretch justify-between border-b border-black/10 bg-white will-change-transform">
               <div className="flex items-center px-5 py-3.5 sm:px-8 lg:px-12">
@@ -3862,42 +3607,42 @@ export default function LandingExperience() {
             {/* Band 2: Full-Bleed Architectural Studio Hero (mirrors Dalenga wear hero) */}
             <div className="relative flex flex-1 w-full flex-col justify-end overflow-hidden bg-black">
               {/* Studio Hoodie Backdrop */}
-              <div className="gengoland-hero-media pointer-events-none absolute inset-0 overflow-hidden will-change-transform">
-                <div className="gengoland-hero-img relative h-full w-full will-change-transform">
+              <div className="gengoland-hero-media pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="gengoland-hero-img relative h-full w-full">
                   <Image
-                    src={assetUrl("/offers/jacket1.png")}
-                    alt="Gengo Hoodie V2 exclusively at Gengoland Main Store PH"
+                    src={assetUrl("/offers/jacket5.png")}
+                    alt="Wear Your Own Style — Gengoland Main Store PH"
                     fill
                     sizes="100vw"
-                    className="object-cover object-center sm:object-[58%_46%]"
+                    className="object-cover object-[50%_22%] sm:object-[50%_28%]"
                   />
                 </div>
-                {/* Soft editorial vignette for effortless left/right text legibility */}
+                {/* Soft dark editorial vignette for crisp text legibility */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#D5D5D7]/85 via-[#D5D5D7]/25 to-transparent sm:via-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/25 to-transparent"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#D5D5D7]/75 via-transparent to-transparent sm:from-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"
                 />
               </div>
 
-              {/* Bottom-Left Headline + Subcopy · Bottom-Right Sharp Black Explore CTA */}
+              {/* Bottom-Left Headline + Subcopy · Bottom-Right Sharp Explore CTA */}
               <div className="relative z-10 flex w-full flex-col justify-end gap-6 px-5 pb-8 pt-20 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-12 lg:px-14 lg:pb-16">
                 <div className="max-w-lg">
-                  <p className="gengoland-hero-eyebrow font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-black/60 will-change-transform sm:text-[11px]">
+                  <p className="gengoland-hero-eyebrow font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#F2EFE9]/75 sm:text-[11px]">
                     05 / 06 · MAIN STORE PH
                   </p>
-                  <h2 className="mt-2 text-[clamp(2.8rem,7.2vw,6.2rem)] font-black leading-[0.88] tracking-[-0.04em] text-[#111111]">
-                    <span className="gengoland-hero-word-1 block will-change-transform">
+                  <h2 className="mt-2 text-[clamp(2.8rem,7.2vw,6.2rem)] font-black leading-[0.88] tracking-[-0.04em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    <span className="gengoland-hero-word-1 block">
                       Gengoland
                     </span>
-                    <span className="gengoland-hero-word-2 block will-change-transform">
+                    <span className="gengoland-hero-word-2 block">
                       Main Store
                     </span>
                   </h2>
-                  <p className="gengoland-hero-desc mt-3 max-w-sm text-xs leading-relaxed text-[#111111]/75 will-change-transform sm:mt-4 sm:text-sm">
+                  <p className="gengoland-hero-desc mt-3 max-w-sm text-xs leading-relaxed text-[#F2EFE9]/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] sm:mt-4 sm:text-sm">
                     Clothing drops, Gengo Café, Gengo Barbers, and Recording
                     Studio — all at 62 Regalado Avenue, West Fairview, Quezon
                     City.
@@ -3912,7 +3657,7 @@ export default function LandingExperience() {
                       block: "start",
                     });
                   }}
-                  className="gengoland-hero-cta w-fit shrink-0 cursor-pointer bg-[#161616] px-7 py-3.5 text-xs font-semibold tracking-[0.06em] text-[#F2EFE9] will-change-transform transition-opacity hover:opacity-85 sm:px-9 sm:py-4 sm:text-sm"
+                  className="gengoland-hero-cta w-fit shrink-0 cursor-pointer bg-[#F2EFE9] px-7 py-3.5 text-xs font-bold tracking-[0.06em] text-black transition-opacity hover:opacity-85 sm:px-9 sm:py-4 sm:text-sm"
                 >
                   Explore now
                 </button>
