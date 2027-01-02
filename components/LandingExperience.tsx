@@ -1426,12 +1426,12 @@ export default function LandingExperience() {
           const w = brxArtEl.offsetWidth || 300;
           const isMobile = brxEl.clientWidth < 768;
           const targetBig = isMobile
-            ? Math.min(brxEl.clientWidth * 0.86, brxEl.clientHeight * 0.54, 420)
+            ? Math.min(brxEl.clientWidth * 1.28, brxEl.clientHeight * 0.78, 640)
             : Math.min(brxEl.clientWidth * 0.94, brxEl.clientHeight * 0.95, 940);
           return {
             dx: brxEl.clientWidth / 2 - rx,
             dy: brxEl.clientHeight / 2 - ry,
-            bigScale: Math.max(targetBig / w, isMobile ? 1.4 : 1.55),
+            bigScale: Math.max(targetBig / w, isMobile ? 1.38 : 1.55),
           };
         };
 
@@ -1605,7 +1605,7 @@ export default function LandingExperience() {
         const centerX = (idx: number) =>
           section.clientWidth / 2 - getRestCenter(covers[idx]).x;
         const centerY = (idx: number) =>
-          section.clientHeight * (section.clientWidth < 640 ? 0.44 : 0.46) -
+          section.clientHeight * (section.clientWidth < 640 ? 0.53 : 0.46) -
           getRestCenter(covers[idx]).y;
         const heroScale = (idx: number) => {
           const isMobile = section.clientWidth < 640;
@@ -1638,16 +1638,30 @@ export default function LandingExperience() {
         albumTl
           .fromTo(
             ".album-slide-0-title",
-            { scale: 0.72, letterSpacing: "-0.08em", opacity: 0.25, yPercent: 18 },
+            { scale: 0.84, letterSpacing: "-0.06em", xPercent: 0, yPercent: 10, opacity: 0.4 },
             {
-              scale: 1.18,
+              scale: 1.14,
               letterSpacing: "0.02em",
+              xPercent: 0,
+              yPercent: 0,
               opacity: 1,
-              yPercent: -4,
               duration: 1.0,
-              ease: "none",
+              ease: "power2.out",
             },
             0
+          )
+          .fromTo(
+            ".album-slide-0-char",
+            { yPercent: 115, rotateZ: -6, opacity: 0 },
+            {
+              yPercent: 0,
+              rotateZ: 0,
+              opacity: 1,
+              stagger: 0.035,
+              duration: 0.6,
+              ease: "power3.out",
+            },
+            0.06
           )
           .fromTo(
             covers[0],
@@ -1688,6 +1702,17 @@ export default function LandingExperience() {
               x: () => -section.clientWidth,
               duration: 1.25,
               ease: "power1.inOut",
+            },
+            1.2
+          )
+          .to(
+            ".album-slide-0-title",
+            {
+              xPercent: -18,
+              scale: 0.92,
+              opacity: 0.15,
+              duration: 0.9,
+              ease: "power2.in",
             },
             1.2
           )
@@ -1740,9 +1765,35 @@ export default function LandingExperience() {
           )
           .fromTo(
             ".album-slide-1-title",
-            { scale: 0.82, letterSpacing: "-0.04em", opacity: 0.35 },
-            { scale: 1.16, letterSpacing: "0.14em", opacity: 1, duration: 1.1, ease: "none" },
+            { scale: 0.84, letterSpacing: "0.26em", xPercent: 22, opacity: 0.25 },
+            {
+              scale: 1.14,
+              letterSpacing: "0.12em",
+              xPercent: 0,
+              opacity: 1,
+              duration: 1.1,
+              ease: "power2.out",
+            },
             1.35
+          )
+          .fromTo(
+            ".album-slide-1-char",
+            { yPercent: 115, rotateZ: 6, opacity: 0 },
+            {
+              yPercent: 0,
+              rotateZ: 0,
+              opacity: 1,
+              stagger: 0.055,
+              duration: 0.65,
+              ease: "power3.out",
+            },
+            1.45
+          )
+          .fromTo(
+            ".album-slide-1-meta",
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, stagger: 0.08, duration: 0.45, ease: "power2.out" },
+            1.85
           )
           // Lock point 2: "8" centered poster stance
           .addLabel("album-1", 2.55)
@@ -1753,6 +1804,17 @@ export default function LandingExperience() {
               x: () => -section.clientWidth * 2,
               duration: 1.25,
               ease: "power1.inOut",
+            },
+            2.7
+          )
+          .to(
+            ".album-slide-1-title",
+            {
+              xPercent: -18,
+              scale: 0.92,
+              opacity: 0.15,
+              duration: 0.9,
+              ease: "power2.in",
             },
             2.7
           )
@@ -1792,15 +1854,52 @@ export default function LandingExperience() {
           )
           .fromTo(
             ".album-slide-2-title",
-            { scale: 0.82, letterSpacing: "-0.06em", opacity: 0.35 },
-            { scale: 1.15, letterSpacing: "0.02em", opacity: 1, duration: 1.1, ease: "none" },
+            { scale: 0.84, letterSpacing: "0.14em", xPercent: 22, opacity: 0.25 },
+            {
+              scale: 1.12,
+              letterSpacing: "0.02em",
+              xPercent: 0,
+              opacity: 1,
+              duration: 1.1,
+              ease: "power2.out",
+            },
             2.85
+          )
+          .fromTo(
+            ".album-slide-2-char",
+            { yPercent: 115, rotateZ: -6, opacity: 0 },
+            {
+              yPercent: 0,
+              rotateZ: 0,
+              opacity: 1,
+              stagger: 0.038,
+              duration: 0.65,
+              ease: "power3.out",
+            },
+            2.95
+          )
+          .fromTo(
+            ".album-slide-2-meta",
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, stagger: 0.08, duration: 0.45, ease: "power2.out" },
+            3.35
           )
           // Lock point 3: "GRA GRA G10CSHEEP" centered poster stance
           .addLabel("album-2", 4.05)
           // Stage 3 (4.2 -> 5.45): ZERO CUT!
           // Backdrop fades smoothly while the exact G10CSHEEP cover glides to the right column
           // and the exact 8 & Bakasakali covers catch up smoothly from the left!
+          .to(
+            ".album-slide-2-title",
+            {
+              yPercent: -24,
+              scale: 1.22,
+              opacity: 0,
+              duration: 0.6,
+              ease: "power2.in",
+            },
+            4.2
+          )
           .fromTo(
             ".album-backdrop-stage",
             { opacity: 1 },
@@ -2375,7 +2474,7 @@ export default function LandingExperience() {
           <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/50 to-transparent px-5 pb-10 opacity-0 sm:px-12 sm:pb-16 lg:px-16">
             <div className="max-w-3xl text-left">
               <h2 className="text-[clamp(1.6rem,6.6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
-                BRIX JAMES ADO-AN — SUPAFLY
+                BRIX JAMES ADO-AN &quot;SUPAFLY&quot;
               </h2>
               <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-[#F2EFE9]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] sm:mt-4 sm:text-base lg:text-lg">
                 Filipino hip-hop artist, singer, and songwriter representing{" "}
@@ -2389,6 +2488,7 @@ export default function LandingExperience() {
               </p>
               <span className="font-lacquer mt-3 inline-block -rotate-1 text-sm text-[#F2EFE9]/80 sm:mt-4 sm:text-xl">
                 greenhouse records · bakasakali · gengo
+                greenhouse records · gengo
               </span>
             </div>
           </div>
@@ -2516,11 +2616,11 @@ export default function LandingExperience() {
           </div>
 
           {/* ACT 2: Big Centered Balaclava + Headphones -> Glides Left & Shrinks -> Right-Side BRX Story */}
-          <div className="brx-act-2 invisible absolute inset-0 z-20 flex items-center px-5 py-6 opacity-0 sm:px-10 sm:py-10 lg:px-16 motion-reduce:visible motion-reduce:relative motion-reduce:opacity-100">
-            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-5 sm:gap-8 md:grid-cols-12 md:gap-10 lg:gap-14">
+          <div className="brx-act-2 invisible absolute inset-0 z-20 flex items-center px-5 py-4 opacity-0 sm:px-10 sm:py-8 lg:px-16 motion-reduce:visible motion-reduce:relative motion-reduce:opacity-100">
+            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-2 sm:gap-5 md:grid-cols-12 md:gap-10 lg:gap-14">
               {/* Left (6 cols): Starts BIG & DEAD-CENTER, then glides smoothly here */}
-              <div className="md:col-span-6">
-                <div className="brx-bkb-art relative mx-auto aspect-square w-[46vw] max-w-[205px] will-change-transform sm:w-[52vw] sm:max-w-[290px] md:w-full md:max-w-[540px]">
+              <div className="flex justify-center md:col-span-6">
+                <div className="brx-bkb-art relative aspect-square w-[min(94vw,52svh)] max-w-[440px] shrink-0 will-change-transform sm:w-[min(86vw,54svh)] sm:max-w-[500px] md:w-full md:max-w-[540px]">
                   <Image
                     src={assetUrl(
                       "/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.png"
@@ -2635,37 +2735,49 @@ export default function LandingExperience() {
               {ALBUMS.map((album, idx) => (
                 <div
                   key={album.title}
-                  className="relative flex h-full w-[100vw] shrink-0 flex-col items-center justify-center overflow-hidden px-6"
+                  className="relative flex h-full w-[100vw] shrink-0 flex-col items-center justify-between overflow-hidden px-6 pt-[17svh] pb-[11svh] sm:justify-center sm:py-0"
                 >
                   {/* Ambient monochrome radial mist */}
                   <div
                     aria-hidden="true"
-                    className={`album-slide-${idx}-aura pointer-events-none absolute h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] rounded-full blur-3xl`}
+                    className={`album-slide-${idx}-aura pointer-events-none absolute top-1/2 left-1/2 h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl`}
                     style={{
                       background:
                         "radial-gradient(circle, rgba(242,239,233,0.18) 0%, rgba(242,239,233,0.05) 55%, rgba(0,0,0,0) 75%)",
                     }}
                   />
 
-                  {/* Top credit */}
-                  <p
-                    className={`album-slide-${idx}-meta relative z-10 mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F2EFE9]/75 sm:text-sm sm:tracking-[0.34em]`}
-                  >
-                    {idx === 1
-                      ? "Because & Supafly Present"
-                      : "Greenhouse Records Presents"}
-                  </p>
+                  {/* Mobile: credit + album title sit cleanly above the cover; sm+: stays centered behind cover */}
+                  <div className="relative z-10 flex flex-col items-center text-center sm:contents">
+                    {/* Top credit */}
+                    <p
+                      className={`album-slide-${idx}-meta relative z-10 mb-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F2EFE9]/75 sm:mb-3 sm:text-sm sm:tracking-[0.34em]`}
+                    >
+                      {idx === 1
+                        ? "Because & Supafly Present"
+                        : "Greenhouse Records Presents"}
+                    </p>
 
-                  {/* Colossal condensed title layered BEHIND the live album cover */}
-                  <h2
-                    className={`album-slide-${idx}-title pointer-events-none select-none whitespace-nowrap text-center text-[clamp(3.2rem,17vw,17rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] text-[#F2EFE9]`}
-                  >
-                    {album.watermark}
-                  </h2>
+                    {/* Colossal condensed title (above the cover on mobile, behind the cover on desktop/tablet) */}
+                    <h2
+                      aria-label={album.watermark}
+                      className={`album-slide-${idx}-title pointer-events-none select-none overflow-hidden py-[0.12em] -my-[0.12em] whitespace-nowrap text-center text-[clamp(2.4rem,12.5vw,4.2rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#F2EFE9] will-change-transform sm:text-[clamp(3.2rem,17vw,17rem)] sm:leading-[0.82]`}
+                    >
+                      {album.watermark.split("").map((char, charIdx) => (
+                        <span
+                          key={`${album.index}-${charIdx}`}
+                          aria-hidden="true"
+                          className={`album-slide-${idx}-char inline-block will-change-transform`}
+                        >
+                          {char === " " ? "\u00A0" : char}
+                        </span>
+                      ))}
+                    </h2>
+                  </div>
 
                   {/* Minimal bottom credit + links */}
                   <div
-                    className={`album-slide-${idx}-meta pointer-events-auto relative z-10 mt-36 flex flex-col items-center gap-3 text-center sm:mt-52 sm:gap-4`}
+                    className={`album-slide-${idx}-meta pointer-events-auto relative z-10 flex flex-col items-center gap-3 text-center sm:mt-52 sm:gap-4`}
                   >
                     <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F2EFE9]/80 sm:text-sm sm:tracking-[0.34em]">
                       {album.year} · Official Album · {album.index} / 03
@@ -2821,7 +2933,7 @@ export default function LandingExperience() {
             onPause={() => setULostAudioPlaying(false)}
           />
 
-          {/* Layer 1: 4 Stacked Full-Bleed Monochrome Video Curtains */}
+          {/* Layer 1: 4 Stacked Full-Bleed Video Curtains */}
           {HIT_SONGS.map((song, idx) => (
             <div
               key={song.title}
@@ -2846,7 +2958,7 @@ export default function LandingExperience() {
                         );
                       }
                     }}
-                    className={`absolute inset-0 h-full w-full object-cover grayscale contrast-[1.14] transition-opacity duration-300 ${
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
                       clipIdx === activeAtgClip ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -2869,7 +2981,7 @@ export default function LandingExperience() {
                         );
                       }
                     }}
-                    className={`absolute inset-0 h-full w-full object-cover grayscale contrast-[1.14] transition-opacity duration-300 ${
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
                       clipIdx === activeSakinKaClip ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -2884,7 +2996,7 @@ export default function LandingExperience() {
                   loop
                   playsInline
                   preload="metadata"
-                  className="h-full w-full object-cover grayscale contrast-[1.14]"
+                  className="h-full w-full object-cover"
                 />
               )}
               <div className="hits-video-scrim absolute inset-0 bg-black/40" />
