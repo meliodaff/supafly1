@@ -516,24 +516,6 @@ const GENGOLAND_TABS: { id: GengolandCategory; label: string }[] = [
   { id: "studio", label: "Studio" },
 ];
 
-const GENGOLAND_LEFT_LIST: { label: string; category: GengolandCategory }[] = [
-  { label: "Hoodies", category: "apparel" },
-  { label: "Everyday Tees", category: "apparel" },
-  { label: "Gengo Caps", category: "caps" },
-  { label: "Supafly OG Cap", category: "caps" },
-  { label: "Outerwear", category: "apparel" },
-  { label: "Main Store Drops", category: "all" },
-];
-
-const GENGOLAND_RIGHT_LIST: { label: string; category: GengolandCategory }[] = [
-  { label: "Gengo Café", category: "cafe" },
-  { label: "Iced Matcha & Coffee", category: "cafe" },
-  { label: "Late-Night Cravings", category: "cafe" },
-  { label: "Gengo Barbers", category: "barbers" },
-  { label: "Freestyle Cuts", category: "barbers" },
-  { label: "Recording Studio", category: "studio" },
-];
-
 export default function LandingExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -4482,9 +4464,9 @@ export default function LandingExperience() {
             </div>
           </div>
 
-          {/* Band 3: Seamless 50/50 Split Studio Panels with Outer-Edge Category Lists */}
+          {/* Band 3: Seamless 50/50 Split Studio Panels */}
           <div className="gengoland-split-row grid grid-cols-1 overflow-hidden bg-black md:grid-cols-2">
-            {/* Left 50%: Apparel & Caps Lookbook + Left-Edge List */}
+            {/* Left 50%: Apparel & Caps Lookbook */}
             <div className="gengoland-split-left relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
               <div className="gengoland-split-img-left relative h-full w-full will-change-transform">
                 <Image
@@ -4495,32 +4477,9 @@ export default function LandingExperience() {
                   className="object-cover object-top"
                 />
               </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#E4E4E6]/85 via-transparent to-transparent"
-              />
-              <ul className="absolute top-6 left-5 z-10 flex flex-col items-start gap-1.5 sm:top-8 sm:left-8 lg:top-10 lg:left-10">
-                {GENGOLAND_LEFT_LIST.map((item) => (
-                  <li key={item.label} className="gengoland-left-item">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        changeGengolandFilter(item.category, true);
-                        gengolandCollectionRef.current?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "start",
-                        });
-                      }}
-                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/85 transition-all hover:translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            {/* Right 50%: Flagship Experiences Lookbook + Right-Edge List */}
+            {/* Right 50%: Flagship Experiences Lookbook */}
             <div className="gengoland-split-right relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
               <div className="gengoland-split-img-right relative h-full w-full will-change-transform">
                 <Image
@@ -4531,29 +4490,6 @@ export default function LandingExperience() {
                   className="object-cover object-top"
                 />
               </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#DCDCDD]/90 via-[#DCDCDD]/30 to-transparent"
-              />
-              <ul className="absolute right-5 bottom-6 z-10 flex flex-col items-end gap-1.5 text-right sm:right-8 sm:bottom-8 lg:right-10 lg:bottom-10">
-                {GENGOLAND_RIGHT_LIST.map((item) => (
-                  <li key={item.label} className="gengoland-right-item">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        changeGengolandFilter(item.category, true);
-                        gengolandCollectionRef.current?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "start",
-                        });
-                      }}
-                      className="cursor-pointer text-xs font-medium tracking-[0.01em] text-[#111111]/90 transition-all hover:-translate-x-1 hover:text-black sm:text-sm lg:text-[15px]"
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
 
