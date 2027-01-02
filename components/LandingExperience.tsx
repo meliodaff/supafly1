@@ -20,6 +20,8 @@ const GENGO_VIDEOS = [
   mediaUrl("/videos/gtfa/5.mp4"),
 ] as const;
 
+const GENGO_POSTER = mediaUrl("/videos/gtfa/3-poster.webp");
+
 interface AlbumTrack {
   num: string;
   title: string;
@@ -43,7 +45,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "BAKASAKALI",
     year: "2022",
     subtitle: "Greenhouse Records · Official Album",
-    cover: assetUrl("/albumCover/bakasakali.png"),
+    cover: assetUrl("/albumCover/bakasakali.webp"),
     tracks: [
       { num: "01", title: "Intro" },
       { num: "02", title: "Aking Pangarap" },
@@ -69,7 +71,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "EIGHT",
     year: "2023",
     subtitle: "Because & Supafly · Official Album",
-    cover: assetUrl("/albumCover/8.png"),
+    cover: assetUrl("/albumCover/8.webp"),
     tracks: [
       { num: "01", title: "Eight", feat: "feat. Because" },
       { num: "02", title: "Wassup!", feat: "feat. Because" },
@@ -87,7 +89,7 @@ const ALBUMS: AlbumEntry[] = [
     watermark: "G10CSHEEP",
     year: "2025",
     subtitle: "Greenhouse Records · Official Album",
-    cover: assetUrl("/albumCover/G10C.png"),
+    cover: assetUrl("/albumCover/G10C.webp"),
     tracks: [
       { num: "01", title: "PICKY", feat: "feat. Awie" },
       { num: "02", title: "LOOT", feat: "feat. Hellmerry & BRX" },
@@ -235,35 +237,35 @@ function shuffleInterpolate(
 
 const REEL_FRAMES = [
   {
-    src: assetUrl("/groupPhoto/image copy 4.png"),
+    src: assetUrl("/groupPhoto/image copy 4.webp"),
     alt: "FIVERS and GENGO street formation",
     note: "fivers / gengo",
     size: "w-[80vw] sm:w-[58vw] lg:w-[48vw] aspect-[4/3]",
     offset: "self-center sm:self-start sm:mt-20",
   },
   {
-    src: assetUrl("/groupPhoto/image copy 2.png"),
+    src: assetUrl("/groupPhoto/image copy 2.webp"),
     alt: "Greenhouse Records flag raised at night",
     note: "and then we bounce...",
     size: "w-[78vw] sm:w-[52vw] lg:w-[42vw] aspect-[4/3]",
     offset: "self-center sm:self-end sm:mb-16",
   },
   {
-    src: assetUrl("/groupPhoto/image.png"),
+    src: assetUrl("/groupPhoto/image.webp"),
     alt: "Monochrome crew beside van",
     note: "manila",
     size: "w-[82vw] sm:w-[58vw] lg:w-[48vw] aspect-[16/9]",
     offset: "self-center",
   },
   {
-    src: assetUrl("/groupPhoto/image copy 3.png"),
+    src: assetUrl("/groupPhoto/image copy 3.webp"),
     alt: "Hooded GENGO formation",
     note: "no ceiling",
     size: "w-[76vw] sm:w-[48vw] lg:w-[38vw] aspect-[4/3]",
     offset: "self-center sm:self-start sm:mt-24",
   },
   {
-    src: assetUrl("/groupPhoto/image copy.png"),
+    src: assetUrl("/groupPhoto/image copy.webp"),
     alt: "Raw live crew energy",
     note: "stay high",
     size: "w-[78vw] sm:w-[50vw] lg:w-[40vw] aspect-[4/3]",
@@ -296,7 +298,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Hoodie V2",
     meta: "Main Store Exclusive",
     category: "apparel",
-    image: "/offers/jacket1.png",
+    image: "/offers/jacket1.webp",
     featured: true,
   },
   {
@@ -304,7 +306,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Everyday Gengo Tees",
     meta: "Black / Navy / White",
     category: "apparel",
-    image: "/offers/shirt1.png",
+    image: "/offers/shirt1.webp",
     featured: true,
   },
   {
@@ -312,7 +314,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Classic Hoodie",
     meta: "Black / Navy",
     category: "apparel",
-    image: "/offers/jacket6.png",
+    image: "/offers/jacket6.webp",
     featured: true,
   },
   {
@@ -320,7 +322,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: 'Supafly Cap "OG Logo"',
     meta: "PHP 2,300",
     category: "caps",
-    image: "/offers/cap5.png",
+    image: "/offers/cap5.webp",
     featured: true,
   },
   {
@@ -328,7 +330,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Cap · Royal & Black",
     meta: "Embroidered",
     category: "caps",
-    image: "/offers/cap1.png",
+    image: "/offers/cap1.webp",
     featured: true,
   },
   {
@@ -336,7 +338,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Café · Iced Coffee",
     meta: "Open till 5 AM",
     category: "cafe",
-    image: "/offers/coffee1.png",
+    image: "/offers/coffee1.webp",
     featured: true,
   },
   {
@@ -344,7 +346,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Iced Matcha Latte",
     meta: "Gengo Café",
     category: "cafe",
-    image: "/offers/coffee2.png",
+    image: "/offers/coffee2.webp",
     featured: true,
   },
   {
@@ -352,7 +354,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Stacked For Your Cravings",
     meta: "Café Bites",
     category: "cafe",
-    image: "/offers/food1.png",
+    image: "/offers/food1.webp",
     featured: true,
   },
   {
@@ -360,7 +362,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Barbers",
     meta: "Open till 11 PM",
     category: "barbers",
-    image: "/offers/barber1.png",
+    image: "/offers/barber1.webp",
     featured: true,
   },
   {
@@ -368,7 +370,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Freestyle Cut & Design",
     meta: "Gengo Barbers",
     category: "barbers",
-    image: "/offers/barber2.png",
+    image: "/offers/barber2.webp",
     featured: true,
   },
   {
@@ -376,7 +378,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "In-Store Barber Chair",
     meta: "West Fairview, QC",
     category: "barbers",
-    image: "/offers/barber4.png",
+    image: "/offers/barber4.webp",
     featured: true,
     objectPosition: "object-center",
   },
@@ -385,7 +387,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Recording Studio",
     meta: "Booth & Sessions",
     category: "studio",
-    image: "/offers/recording1.png",
+    image: "/offers/recording1.webp",
     featured: true,
     objectPosition: "object-center",
   },
@@ -395,14 +397,14 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo Hoodie V2 · Rack",
     meta: "Heavyweight Fleece",
     category: "apparel",
-    image: "/offers/jacket4.png",
+    image: "/offers/jacket4.webp",
   },
   {
     id: "jacket2",
     name: "Gengo V2 · Front Look",
     meta: "Lookbook",
     category: "apparel",
-    image: "/offers/jacket2.png",
+    image: "/offers/jacket2.webp",
     objectPosition: "object-top",
   },
   {
@@ -410,7 +412,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Gengo V2 · Back Print",
     meta: "Expressing Greatness",
     category: "apparel",
-    image: "/offers/jacket3.png",
+    image: "/offers/jacket3.webp",
     objectPosition: "object-top",
   },
   {
@@ -418,7 +420,7 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Wear Your Own Style",
     meta: "Hoodie & Cap Fit",
     category: "apparel",
-    image: "/offers/jacket5.png",
+    image: "/offers/jacket5.webp",
     objectPosition: "object-top",
   },
   {
@@ -426,49 +428,49 @@ const GENGOLAND_OFFERS: GengolandOffer[] = [
     name: "Supafly OG Cap · Detail",
     meta: "Raised Embroidery",
     category: "caps",
-    image: "/offers/cap6.png",
+    image: "/offers/cap6.webp",
   },
   {
     id: "cap2",
     name: "Gengo Cap · Stack",
     meta: "Limited Drop",
     category: "caps",
-    image: "/offers/cap2.png",
+    image: "/offers/cap2.webp",
   },
   {
     id: "cap3",
     name: "Gengo Cap · Lineup",
     meta: "Blue / Black",
     category: "caps",
-    image: "/offers/cap3.png",
+    image: "/offers/cap3.webp",
   },
   {
     id: "cap4",
     name: "Gengo Cap · Trio",
     meta: "Main Store",
     category: "caps",
-    image: "/offers/cap4.png",
+    image: "/offers/cap4.webp",
   },
   {
     id: "coffee3",
     name: "Warm Sips · Late Nights",
     meta: "Open till 5 AM",
     category: "cafe",
-    image: "/offers/coffee3.png",
+    image: "/offers/coffee3.webp",
   },
   {
     id: "food2",
     name: "Baked Pasta & Brew Pair",
     meta: "Open till 5 AM",
     category: "cafe",
-    image: "/offers/food2.png",
+    image: "/offers/food2.webp",
   },
   {
     id: "barber3",
     name: "Precision In Every Detail",
     meta: "Open till 11 PM",
     category: "barbers",
-    image: "/offers/barber3.png",
+    image: "/offers/barber3.webp",
     objectPosition: "object-top",
   },
 ];
@@ -518,16 +520,20 @@ export default function LandingExperience() {
   const [lightboxOffer, setLightboxOffer] = useState<GengolandOffer | null>(
     null
   );
-  const [gengoNear, setGengoNear] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      typeof IntersectionObserver === "undefined"
-  );
+  const [gengoNear, setGengoNear] = useState(true);
+  const gengoNearRef = useRef(true);
+  const activeGengoVideoRef = useRef(0);
   const [hitsNear, setHitsNear] = useState(
     () =>
       typeof window !== "undefined" &&
       typeof IntersectionObserver === "undefined"
   );
+  const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [activeHeroVideo, setActiveHeroVideo] = useState(0);
+  const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const gengoVideoStartedRef = useRef(false);
+  const [activeGengoVideo, setActiveGengoVideo] = useState(0);
+  const [gengoVideoStarted, setGengoVideoStarted] = useState(false);
 
   // Lazy proximity observers so off-screen <video> decoders don't exhaust mobile RAM/bandwidth
   useEffect(() => {
@@ -537,7 +543,12 @@ export default function LandingExperience() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.target === maskSectionRef.current) {
-            if (entry.isIntersecting) setGengoNear(true);
+            gengoNearRef.current = entry.isIntersecting;
+            setGengoNear(entry.isIntersecting);
+            if (entry.isIntersecting && !gengoVideoStartedRef.current) {
+              gengoVideoStartedRef.current = true;
+              setGengoVideoStarted(true);
+            }
           } else if (entry.target === hitsSectionRef.current) {
             setHitsNear(entry.isIntersecting);
           }
@@ -561,12 +572,6 @@ export default function LandingExperience() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxOffer]);
-  const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const [activeHeroVideo, setActiveHeroVideo] = useState(0);
-  const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const gengoVideoStartedRef = useRef(false);
-  const [activeGengoVideo, setActiveGengoVideo] = useState(0);
-  const [gengoVideoStarted, setGengoVideoStarted] = useState(false);
   const brxAudioRef = useRef<HTMLAudioElement | null>(null);
   const brxInZoneRef = useRef(false);
   const brxUserMutedRef = useRef(false);
@@ -627,25 +632,27 @@ export default function LandingExperience() {
   }, [activeHeroVideo]);
 
   // Seamless auto-advancing playback across gtfa/3.mp4 -> gtfa/1.mp4 -> gtfa/5.mp4
-  // Starts once Section 02 reaches 25% scroll and continues playing afterwards
+  // Starts immediately once Section 02 is near/entering view so mobile never shows a black screen inside GENGO
   useEffect(() => {
+    activeGengoVideoRef.current = activeGengoVideo;
     gengoVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
-      if (!gengoVideoStarted) {
+      if (!gengoNear) {
         video.pause();
         return;
       }
       if (idx === activeGengoVideo) {
-        video.currentTime = 0;
-        const playPromise = video.play();
-        if (playPromise) {
-          playPromise.catch(() => {});
+        if (video.paused) {
+          const playPromise = video.play();
+          if (playPromise) {
+            playPromise.catch(() => {});
+          }
         }
       } else {
         video.pause();
       }
     });
-  }, [activeGengoVideo, gengoVideoStarted]);
+  }, [activeGengoVideo, gengoVideoStarted, gengoNear]);
 
   // Imperative audio sync for /videos/brx/audio.mp3 (zero race conditions with ScrollTrigger)
   const syncBrxAudio = useRef<() => void>(() => {});
@@ -972,6 +979,13 @@ export default function LandingExperience() {
     };
 
     const unlockOnGesture = () => {
+      // Nudge GENGO muted video on phones (e.g. iOS Low Power Mode) so letters never stay black
+      if (gengoNearRef.current) {
+        const gengoVid = gengoVideoRefs.current[activeGengoVideoRef.current];
+        if (gengoVid && gengoVid.paused) {
+          gengoVid.play().catch(() => {});
+        }
+      }
       primeAudio(
         brxAudioRef.current,
         brxAudioUnlockedRef,
@@ -1631,7 +1645,7 @@ export default function LandingExperience() {
             scrub: isMobileViewport() ? 0.75 : 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              if (!gengoVideoStartedRef.current && self.progress >= 0.25) {
+              if (!gengoVideoStartedRef.current && self.progress >= 0) {
                 gengoVideoStartedRef.current = true;
                 setGengoVideoStarted(true);
               }
@@ -2843,18 +2857,25 @@ export default function LandingExperience() {
                 ref={(el) => {
                   gengoVideoRefs.current[idx] = el;
                 }}
-                src={gengoNear || gengoVideoStarted ? src : undefined}
+                src={gengoNear || idx === 0 ? src : undefined}
+                poster={idx === 0 ? GENGO_POSTER : undefined}
+                autoPlay={idx === 0}
                 muted
                 playsInline
                 preload={
-                  gengoNear || gengoVideoStarted
+                  gengoNear || idx === 0
                     ? idx === activeGengoVideo
                       ? "auto"
                       : "metadata"
                     : "none"
                 }
+                onLoadedData={(e) => {
+                  if (gengoNear && idx === activeGengoVideo && e.currentTarget.paused) {
+                    e.currentTarget.play().catch(() => {});
+                  }
+                }}
                 onEnded={() => {
-                  if (gengoVideoStarted && idx === activeGengoVideo) {
+                  if (gengoNear && idx === activeGengoVideo) {
                     setActiveGengoVideo((prev) => (prev + 1) % GENGO_VIDEOS.length);
                   }
                 }}
@@ -2869,7 +2890,7 @@ export default function LandingExperience() {
           {/* Underlying Full-Bleed Portrait 2 (GENGO / FIVERS street formation) */}
           <div className="mask-photo-secondary absolute inset-0 opacity-0">
             <Image
-              src={assetUrl("/groupPhoto/image copy 4.png")}
+              src={assetUrl("/groupPhoto/image copy 4.webp")}
               alt="FIVERS and GENGO street formation"
               fill
               sizes="100vw"
@@ -3030,7 +3051,7 @@ export default function LandingExperience() {
                 <div className="brx-bkb-art relative aspect-square w-[min(94vw,52svh)] max-w-[440px] shrink-0 will-change-transform sm:w-[min(86vw,54svh)] sm:max-w-[500px] md:w-full md:max-w-[540px]">
                   <Image
                     src={assetUrl(
-                      "/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.png"
+                      "/brx/White and Red Typography Simple Music Channel Youtube Thumbnail.webp"
                     )}
                     alt="Matte-black headphones framing a centered knit balaclava for BKB by BRX"
                     fill
@@ -3707,7 +3728,7 @@ export default function LandingExperience() {
               <div className="gengoland-hero-media pointer-events-none absolute inset-0 overflow-hidden">
                 <div className="gengoland-hero-img relative h-full w-full">
                   <Image
-                    src={assetUrl("/offers/jacket5.png")}
+                    src={assetUrl("/offers/jacket5.webp")}
                     alt="Wear Your Own Style — Gengoland Main Store PH"
                     fill
                     sizes="100vw"
@@ -3768,7 +3789,7 @@ export default function LandingExperience() {
             <div className="gengoland-split-left relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
               <div className="gengoland-split-img-left relative h-full w-full will-change-transform">
                 <Image
-                  src={assetUrl("/offers/jacket3.png")}
+                  src={assetUrl("/offers/jacket3.webp")}
                   alt="Gengo Hoodie V2 Back Print — Expressing Greatness"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
@@ -3805,7 +3826,7 @@ export default function LandingExperience() {
             <div className="gengoland-split-right relative aspect-[4/5] w-full overflow-hidden bg-black will-change-transform sm:aspect-[5/6] lg:aspect-[1/1.04]">
               <div className="gengoland-split-img-right relative h-full w-full will-change-transform">
                 <Image
-                  src={assetUrl("/offers/jacket2.png")}
+                  src={assetUrl("/offers/jacket2.webp")}
                   alt="Gengo Hoodie V2 Front Lookbook at Gengoland Main Store PH"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
