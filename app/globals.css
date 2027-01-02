@@ -62,3 +62,17 @@ body {
   transform-origin: bottom center;
   animation: eq-bar 0.85s ease-in-out infinite;
 }
+
+/* Hide scrollbars on horizontal mobile category strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}

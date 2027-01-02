@@ -518,6 +518,49 @@ export default function LandingExperience() {
   const [lightboxOffer, setLightboxOffer] = useState<GengolandOffer | null>(
     null
   );
+  const [gengoNear, setGengoNear] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof IntersectionObserver === "undefined"
+  );
+  const [hitsNear, setHitsNear] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof IntersectionObserver === "undefined"
+  );
+
+  // Lazy proximity observers so off-screen <video> decoders don't exhaust mobile RAM/bandwidth
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.target === maskSectionRef.current) {
+            if (entry.isIntersecting) setGengoNear(true);
+          } else if (entry.target === hitsSectionRef.current) {
+            setHitsNear(entry.isIntersecting);
+          }
+        });
+      },
+      { rootMargin: "120% 0px 120% 0px" }
+    );
+
+    if (maskSectionRef.current) obs.observe(maskSectionRef.current);
+    if (hitsSectionRef.current) obs.observe(hitsSectionRef.current);
+
+    return () => obs.disconnect();
+  }, []);
+
+  // Close Gengoland lightbox on Escape
+  useEffect(() => {
+    if (!lightboxOffer) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOffer(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOffer]);
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeHeroVideo, setActiveHeroVideo] = useState(0);
   const gengoVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -665,7 +708,7 @@ export default function LandingExperience() {
   useEffect(() => {
     atgVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
-      if (hitsActive && activeHit === 0 && idx === activeAtgClip) {
+      if (hitsActive && hitsNear && activeHit === 0 && idx === activeAtgClip) {
         video.currentTime = 0;
         const playPromise = video.play();
         if (playPromise) {
@@ -678,7 +721,7 @@ export default function LandingExperience() {
 
     sakinKaVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
-      if (hitsActive && activeHit === 1 && idx === activeSakinKaClip) {
+      if (hitsActive && hitsNear && activeHit === 1 && idx === activeSakinKaClip) {
         video.currentTime = 0;
         const playPromise = video.play();
         if (playPromise) {
@@ -691,7 +734,7 @@ export default function LandingExperience() {
 
     hitVideoRefs.current.forEach((video, idx) => {
       if (!video) return;
-      if (hitsActive && idx === activeHit && idx > 1) {
+      if (hitsActive && hitsNear && idx === activeHit && idx > 1) {
         const playPromise = video.play();
         if (playPromise) {
           playPromise.catch(() => {});
@@ -700,7 +743,7 @@ export default function LandingExperience() {
         video.pause();
       }
     });
-  }, [activeHit, activeAtgClip, activeSakinKaClip, hitsActive]);
+  }, [activeHit, activeAtgClip, activeSakinKaClip, hitsActive, hitsNear]);
 
   // Imperative audio sync so ScrollTrigger plays/pauses Answer the G & Sakin Ka with zero race conditions
   const syncHitAudio = useRef<() => void>(() => {});
@@ -901,30 +944,29 @@ export default function LandingExperience() {
 
       if (unlockedRef.current) return;
 
-      audio.muted = false;
-      audio.volume = 0;
+      // Use muted=true (not volume=0) so iOS Safari (where audio.volume is read-only)
+      // unlocks silently without audible blips
+      audio.muted = true;
       audio
         .play()
         .then(() => {
           unlockedRef.current = true;
           if (shouldPlayNow() && !isMuted()) {
+            audio.muted = false;
             if (onFadeIn) {
-              outroFadeTweenRef.current?.kill();
-              outroFadeTweenRef.current = gsap.to(audio, {
-                volume: 1,
-                duration: 2.0,
-                ease: "power2.out",
-              });
+              onFadeIn(audio);
             } else {
               audio.volume = 1;
             }
           } else {
             audio.pause();
             audio.currentTime = 0;
+            audio.muted = false;
             audio.volume = onFadeIn ? 0 : 1;
           }
         })
         .catch(() => {
+          audio.muted = false;
           audio.volume = onFadeIn ? 0 : 1;
         });
     };
@@ -1578,13 +1620,15 @@ export default function LandingExperience() {
          (Inspo: image copy 3.png — "TIME" full-bleed cutout stencil)
       ================================================================ */
       if (maskSectionRef.current) {
+        const isMobileViewport = () => window.innerWidth < 768;
+
         const maskTl = gsap.timeline({
           scrollTrigger: {
             trigger: maskSectionRef.current,
             start: "top top",
-            end: "+=230%",
+            end: () => (isMobileViewport() ? "+=165%" : "+=230%"),
             pin: true,
-            scrub: 1,
+            scrub: isMobileViewport() ? 0.75 : 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               if (!gengoVideoStartedRef.current && self.progress >= 0.25) {
@@ -1604,12 +1648,12 @@ export default function LandingExperience() {
             0
           )
           // Massive scale-through on the SVG stencil plate (centered on the diagonal stroke of "N" in "GENGO")
-          // Using explicit fromTo ensures ScrollTrigger.refresh() never caches opacity:0 / scale:18 as the start state
+          // Cap mobile scale to 11 so mobile Safari avoids giant mask rasterization stutter
           .fromTo(
             ".mask-svg-plate",
             { scale: 1, transformOrigin: "50% 45%" },
             {
-              scale: 18,
+              scale: () => (isMobileViewport() ? 11 : 18),
               transformOrigin: "50% 45%",
               duration: 1.25,
               ease: "power2.in",
@@ -1676,9 +1720,9 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: brxEl,
             start: "top top",
-            end: "+=460%",
+            end: () => (window.innerWidth < 768 ? "+=310%" : "+=460%"),
             pin: true,
-            scrub: 1.2,
+            scrub: window.innerWidth < 768 ? 0.85 : 1.2,
             invalidateOnRefresh: true,
             onEnter: () => {
               brxInZoneRef.current = true;
@@ -1856,14 +1900,14 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=680%",
+            end: () => (window.innerWidth < 768 ? "+=470%" : "+=680%"),
             pin: true,
-            scrub: 1.4,
+            scrub: window.innerWidth < 768 ? 1.0 : 1.4,
             invalidateOnRefresh: true,
             snap: {
               snapTo: "labelsDirectional",
-              duration: { min: 1.0, max: 2.1 },
-              delay: 0.16,
+              duration: { min: 0.85, max: 1.9 },
+              delay: 0.14,
               ease: "sine.inOut",
             },
           },
@@ -2309,7 +2353,7 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: hitsEl,
             start: "top top",
-            end: "+=440%",
+            end: () => (window.innerWidth < 768 ? "+=320%" : "+=440%"),
             pin: true,
             scrub: 0.12,
             invalidateOnRefresh: true,
@@ -2525,9 +2569,9 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: venturesSectionRef.current,
             start: "top top",
-            end: "+=175%",
+            end: () => (window.innerWidth < 768 ? "+=120%" : "+=175%"),
             pin: true,
-            scrub: 1.1,
+            scrub: window.innerWidth < 768 ? 0.8 : 1.1,
             invalidateOnRefresh: true,
           },
         });
@@ -2637,9 +2681,10 @@ export default function LandingExperience() {
           scrollTrigger: {
             trigger: reelSectionRef.current,
             start: "top top",
-            end: () => `+=${getScrollDistance() + window.innerHeight * 0.6}`,
+            end: () =>
+              `+=${getScrollDistance() + window.innerHeight * (window.innerWidth < 768 ? 0.35 : 0.6)}`,
             pin: true,
-            scrub: 1,
+            scrub: window.innerWidth < 768 ? 0.75 : 1,
             invalidateOnRefresh: true,
             onEnter: () => {
               outroInZoneRef.current = true;
@@ -2666,8 +2711,9 @@ export default function LandingExperience() {
             scrollTrigger: {
               trigger: reelSectionRef.current,
               start: "top top",
-              end: () => `+=${getScrollDistance() + window.innerHeight * 0.6}`,
-              scrub: 1,
+              end: () =>
+                `+=${getScrollDistance() + window.innerHeight * (window.innerWidth < 768 ? 0.35 : 0.6)}`,
+              scrub: window.innerWidth < 768 ? 0.75 : 1,
               invalidateOnRefresh: true,
             },
           }
@@ -2710,10 +2756,10 @@ export default function LandingExperience() {
         className="scroll-progress-bar fixed top-0 left-0 right-0 z-50 h-[2px] origin-left scale-x-0 bg-[#F2EFE9]"
       />
 
-      {/* Film Grain Overlay */}
+      {/* Film Grain Overlay (hidden on phones to avoid expensive SVG feTurbulence recompositing) */}
       <div
         aria-hidden="true"
-        className="poster-grain pointer-events-none fixed inset-0 z-30"
+        className="poster-grain pointer-events-none fixed inset-0 z-30 hidden sm:block"
       />
 
       <main>
@@ -2738,7 +2784,13 @@ export default function LandingExperience() {
                 muted
                 playsInline
                 autoPlay={idx === 0}
-                preload="auto"
+                preload={
+                  idx === 0 ||
+                  idx === activeHeroVideo ||
+                  idx === (activeHeroVideo + 1) % HERO_VIDEOS.length
+                    ? "auto"
+                    : "none"
+                }
                 onEnded={() => {
                   if (idx === activeHeroVideo) {
                     setActiveHeroVideo((prev) => (prev + 1) % HERO_VIDEOS.length);
@@ -2760,8 +2812,8 @@ export default function LandingExperience() {
             />
           </div>
 
-          {/* Bottom-Left Poster Typography Lockup */}
-          <div className="relative z-10 flex flex-1 flex-col items-start justify-end px-5 pb-10 text-left sm:px-10 sm:pb-10">
+          {/* Bottom-Left Poster Typography Lockup (safe-area aware on iPhone) */}
+          <div className="relative z-10 flex flex-1 flex-col items-start justify-end px-5 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-left sm:px-10 sm:pb-10">
             <p className="hero-eyebrow mb-2 text-[10px] font-bold uppercase tracking-[0.32em] text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-sm sm:tracking-[0.38em]">
               GREENHOUSE RECORDS · MANILA
             </p>
@@ -2791,10 +2843,16 @@ export default function LandingExperience() {
                 ref={(el) => {
                   gengoVideoRefs.current[idx] = el;
                 }}
-                src={src}
+                src={gengoNear || gengoVideoStarted ? src : undefined}
                 muted
                 playsInline
-                preload="auto"
+                preload={
+                  gengoNear || gengoVideoStarted
+                    ? idx === activeGengoVideo
+                      ? "auto"
+                      : "metadata"
+                    : "none"
+                }
                 onEnded={() => {
                   if (gengoVideoStarted && idx === activeGengoVideo) {
                     setActiveGengoVideo((prev) => (prev + 1) % GENGO_VIDEOS.length);
@@ -2821,7 +2879,7 @@ export default function LandingExperience() {
           </div>
 
           {/* Supafly Biography Reveal over the Playing Video */}
-          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/50 to-transparent px-5 pb-10 opacity-0 sm:px-12 sm:pb-16 lg:px-16">
+          <div className="mask-reveal-quote pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/50 to-transparent px-5 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] opacity-0 sm:px-12 sm:pb-16 lg:px-16">
             <div className="max-w-3xl text-left">
               <h2 className="text-[clamp(1.6rem,6.6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
                 BRIX JAMES ADO-AN &quot;SUPAFLY&quot;
@@ -2837,7 +2895,6 @@ export default function LandingExperience() {
                 standout releases across the contemporary Pinoy rap scene.
               </p>
               <span className="font-lacquer mt-3 inline-block -rotate-1 text-sm text-[#F2EFE9]/80 sm:mt-4 sm:text-xl">
-                greenhouse records · bakasakali · gengo
                 greenhouse records · gengo
               </span>
             </div>
@@ -2932,7 +2989,7 @@ export default function LandingExperience() {
             ref={brxAudioRef}
             src={mediaUrl("/videos/brx/audio.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setBrxPlaying(true);
               setBrxNeedsClick(false);
@@ -3087,10 +3144,10 @@ export default function LandingExperience() {
                   key={album.title}
                   className="relative flex h-full w-[100vw] shrink-0 flex-col items-center justify-between overflow-hidden px-6 pt-[17svh] pb-[11svh] sm:justify-center sm:py-0"
                 >
-                  {/* Ambient monochrome radial mist */}
+                  {/* Ambient monochrome radial mist (hidden on phones to protect GPU FPS) */}
                   <div
                     aria-hidden="true"
-                    className={`album-slide-${idx}-aura pointer-events-none absolute top-1/2 left-1/2 h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl`}
+                    className={`album-slide-${idx}-aura pointer-events-none absolute top-1/2 left-1/2 hidden h-[58vw] max-h-[680px] w-[58vw] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:block`}
                     style={{
                       background:
                         "radial-gradient(circle, rgba(242,239,233,0.18) 0%, rgba(242,239,233,0.05) 55%, rgba(0,0,0,0) 75%)",
@@ -3236,7 +3293,7 @@ export default function LandingExperience() {
             ref={atgAudioRef}
             src={mediaUrl("/videos/answer the G/audio.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setAtgAudioPlaying(true);
               setAtgNeedsClick(false);
@@ -3249,7 +3306,7 @@ export default function LandingExperience() {
             ref={sakinKaAudioRef}
             src={mediaUrl("/videos/sakin ka/audio.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setSakinKaAudioPlaying(true);
               setSakinKaNeedsClick(false);
@@ -3262,7 +3319,7 @@ export default function LandingExperience() {
             ref={puffMeUpAudioRef}
             src={mediaUrl("/videos/puff me up/audio.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setPuffMeUpAudioPlaying(true);
               setPuffMeUpNeedsClick(false);
@@ -3275,7 +3332,7 @@ export default function LandingExperience() {
             ref={uLostAudioRef}
             src={mediaUrl("/videos/u lostt/audio.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setULostAudioPlaying(true);
               setULostNeedsClick(false);
@@ -3283,7 +3340,7 @@ export default function LandingExperience() {
             onPause={() => setULostAudioPlaying(false)}
           />
 
-          {/* Layer 1: 4 Stacked Full-Bleed Video Curtains */}
+          {/* Layer 1: 4 Stacked Full-Bleed Video Curtains (sources attached lazily when near viewport) */}
           {HIT_SONGS.map((song, idx) => (
             <div
               key={song.title}
@@ -3291,61 +3348,73 @@ export default function LandingExperience() {
               className={`hit-slide-${idx} pointer-events-none absolute inset-0 overflow-hidden bg-black motion-reduce:hidden`}
             >
               {idx === 0 ? (
-                ANSWER_THE_G_VIDEOS.map((src, clipIdx) => (
-                  <video
-                    key={src}
-                    ref={(el) => {
-                      atgVideoRefs.current[clipIdx] = el;
-                    }}
-                    src={src}
-                    muted
-                    playsInline
-                    preload={clipIdx === 0 ? "auto" : "metadata"}
-                    onEnded={() => {
-                      if (hitsActive && activeHit === 0 && clipIdx === activeAtgClip) {
-                        setActiveAtgClip(
-                          (prev) => (prev + 1) % ANSWER_THE_G_VIDEOS.length
-                        );
-                      }
-                    }}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-                      clipIdx === activeAtgClip ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                ))
+                ANSWER_THE_G_VIDEOS.map((src, clipIdx) => {
+                  const shouldLoad =
+                    hitsNear &&
+                    (clipIdx === activeAtgClip ||
+                      clipIdx === (activeAtgClip + 1) % ANSWER_THE_G_VIDEOS.length);
+                  return (
+                    <video
+                      key={src}
+                      ref={(el) => {
+                        atgVideoRefs.current[clipIdx] = el;
+                      }}
+                      src={shouldLoad ? src : undefined}
+                      muted
+                      playsInline
+                      preload={shouldLoad ? (clipIdx === activeAtgClip ? "auto" : "metadata") : "none"}
+                      onEnded={() => {
+                        if (hitsActive && activeHit === 0 && clipIdx === activeAtgClip) {
+                          setActiveAtgClip(
+                            (prev) => (prev + 1) % ANSWER_THE_G_VIDEOS.length
+                          );
+                        }
+                      }}
+                      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                        clipIdx === activeAtgClip ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  );
+                })
               ) : idx === 1 ? (
-                SAKIN_KA_VIDEOS.map((src, clipIdx) => (
-                  <video
-                    key={src}
-                    ref={(el) => {
-                      sakinKaVideoRefs.current[clipIdx] = el;
-                    }}
-                    src={src}
-                    muted
-                    playsInline
-                    preload={clipIdx === 0 ? "auto" : "metadata"}
-                    onEnded={() => {
-                      if (hitsActive && activeHit === 1 && clipIdx === activeSakinKaClip) {
-                        setActiveSakinKaClip(
-                          (prev) => (prev + 1) % SAKIN_KA_VIDEOS.length
-                        );
-                      }
-                    }}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-                      clipIdx === activeSakinKaClip ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                ))
+                SAKIN_KA_VIDEOS.map((src, clipIdx) => {
+                  const shouldLoad =
+                    hitsNear &&
+                    (clipIdx === activeSakinKaClip ||
+                      clipIdx === (activeSakinKaClip + 1) % SAKIN_KA_VIDEOS.length);
+                  return (
+                    <video
+                      key={src}
+                      ref={(el) => {
+                        sakinKaVideoRefs.current[clipIdx] = el;
+                      }}
+                      src={shouldLoad ? src : undefined}
+                      muted
+                      playsInline
+                      preload={shouldLoad ? (clipIdx === activeSakinKaClip ? "auto" : "metadata") : "none"}
+                      onEnded={() => {
+                        if (hitsActive && activeHit === 1 && clipIdx === activeSakinKaClip) {
+                          setActiveSakinKaClip(
+                            (prev) => (prev + 1) % SAKIN_KA_VIDEOS.length
+                          );
+                        }
+                      }}
+                      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                        clipIdx === activeSakinKaClip ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  );
+                })
               ) : (
                 <video
                   ref={(el) => {
                     hitVideoRefs.current[idx] = el;
                   }}
-                  src={song.video}
+                  src={hitsNear ? song.video : undefined}
                   muted
                   loop
                   playsInline
-                  preload="metadata"
+                  preload={hitsNear ? "metadata" : "none"}
                   className="h-full w-full object-cover"
                 />
               )}
@@ -3355,7 +3424,7 @@ export default function LandingExperience() {
 
           {/* Layer 2: Shared Transforming Typography Stage
               Starts centered & monumental -> letter-by-letter transition -> glides left & shrinks to spotlight the MV */}
-          <div className="relative z-30 flex h-full w-full flex-col justify-between px-5 py-8 sm:px-12 sm:py-12 lg:px-16 motion-reduce:hidden">
+          <div className="relative z-30 flex h-full w-full flex-col justify-between px-5 pt-8 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] sm:px-12 sm:py-12 lg:px-16 motion-reduce:hidden">
             {/* Clean Top Row (top-left empty, minimal year on top-right) */}
             <div className="flex items-center justify-end text-[11px] font-bold uppercase tracking-[0.3em] text-[#F2EFE9]/75">
               <span>{HIT_SONGS[activeHit]?.year}</span>
@@ -3603,6 +3672,34 @@ export default function LandingExperience() {
                 </button>
               </div>
             </div>
+
+            {/* Mobile Horizontal Category Strip (keeps Gengoland categories 1-tap away on phones) */}
+            <nav
+              aria-label="Gengoland mobile categories"
+              className="no-scrollbar relative z-20 flex shrink-0 items-center gap-5 overflow-x-auto border-b border-black/10 bg-white px-5 py-2.5 text-[11px] font-medium tracking-[0.04em] text-[#111111]/70 md:hidden"
+            >
+              {GENGOLAND_TABS.map((tab) => (
+                <button
+                  key={`mob-${tab.id}`}
+                  type="button"
+                  onClick={() => {
+                    setGengolandCategory(tab.id);
+                    if (tab.id !== "all") setShowAllOffers(true);
+                    gengolandCollectionRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
+                  className={`shrink-0 cursor-pointer py-1 transition-colors ${
+                    gengolandCategory === tab.id
+                      ? "border-b border-black font-bold text-black"
+                      : ""
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
 
             {/* Band 2: Full-Bleed Architectural Studio Hero (mirrors Dalenga wear hero) */}
             <div className="relative flex flex-1 w-full flex-col justify-end overflow-hidden bg-black">
@@ -3907,7 +4004,7 @@ export default function LandingExperience() {
             ref={outroAudioRef}
             src={mediaUrl("/outro.mp3")}
             loop
-            preload="auto"
+            preload="metadata"
             onPlay={() => {
               setOutroPlaying(true);
               setOutroNeedsClick(false);
@@ -3995,7 +4092,7 @@ export default function LandingExperience() {
             ))}
 
             {/* Stark Full-Screen Monochrome Finale Frame */}
-            <div className="flex h-full w-[100vw] shrink-0 flex-col justify-between bg-[#F2EFE9] px-5 py-10 text-black sm:px-12 sm:py-20">
+            <div className="flex h-full w-[100vw] shrink-0 flex-col justify-between bg-[#F2EFE9] px-5 pt-10 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.25rem))] text-black sm:px-12 sm:py-20">
               <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-black/65 sm:text-xs sm:tracking-[0.28em]">
                 <span>GREENHOUSE RECORDS</span>
                 <span>MANILA, PH</span>
