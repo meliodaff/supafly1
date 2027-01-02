@@ -3767,7 +3767,10 @@ export default function LandingExperience() {
             <div className="hits-bottom-bar flex items-center justify-between gap-3 border-t border-white/15 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2EFE9] opacity-0 sm:pt-5 sm:text-xs sm:tracking-[0.26em]">
               <div className="flex items-center gap-5 sm:gap-8">
                 <a
-                  href={HIT_SONGS[activeHit]?.spotifyUrl ?? "https://open.spotify.com"}
+                  href={
+                    HIT_SONGS[activeHit]?.spotifyUrl ??
+                    "https://open.spotify.com/artist/7k4KUVFc27j05vXrcJ58ih"
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -3775,7 +3778,10 @@ export default function LandingExperience() {
                   Spotify ↗
                 </a>
                 <a
-                  href={HIT_SONGS[activeHit]?.youtubeUrl ?? "https://www.youtube.com"}
+                  href={
+                    HIT_SONGS[activeHit]?.youtubeUrl ??
+                    "https://www.youtube.com/channel/UC8zBHpUlyjXmMiAw5Sb4JSw"
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border-b border-[#F2EFE9]/60 pb-1 transition-opacity hover:opacity-60"
@@ -4659,13 +4665,10 @@ export default function LandingExperience() {
             className="relative z-10 flex h-full w-max items-center gap-8 pl-5 pr-0 sm:gap-24 sm:pl-[8vw]"
           >
             {/* Opening Poster Lead-In */}
-            <div className="flex w-[76vw] shrink-0 flex-col justify-end self-end pb-12 sm:w-[34vw] sm:pb-20">
-              <span className="font-lacquer -rotate-3 text-2xl text-[#F2EFE9] sm:text-5xl">
+            <div className="flex w-[86vw] shrink-0 flex-col items-center justify-center self-center text-center sm:w-[54vw] lg:w-[48vw]">
+              <span className="font-lacquer -rotate-3 text-[clamp(2.5rem,9vw,6.5rem)] leading-[1.04] text-[#F2EFE9]">
                 That&apos;s the world Supafly built.
               </span>
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#F2EFE9]/60 sm:mt-4 sm:text-xs sm:tracking-[0.28em]">
-                06 / 06 · THE COLLECTIVE
-              </p>
             </div>
 
             {/* Raw Frameless Photographs — Zero Cards, Zero Borders */}
@@ -4685,9 +4688,6 @@ export default function LandingExperience() {
                     />
                   </div>
                 </div>
-                <figcaption className="font-lacquer mt-3 -rotate-2 text-lg text-[#F2EFE9]/90 sm:text-2xl">
-                  {item.note}
-                </figcaption>
               </figure>
             ))}
 
@@ -4717,7 +4717,7 @@ export default function LandingExperience() {
                     Booking
                   </a>
                   <a
-                    href="https://open.spotify.com"
+                    href="https://open.spotify.com/artist/7k4KUVFc27j05vXrcJ58ih"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-opacity hover:opacity-55"
@@ -4725,7 +4725,7 @@ export default function LandingExperience() {
                     Spotify
                   </a>
                   <a
-                    href="https://www.youtube.com"
+                    href="https://www.youtube.com/channel/UC8zBHpUlyjXmMiAw5Sb4JSw"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-opacity hover:opacity-55"
